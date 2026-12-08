@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Süper Lig Top Çevirme</title>
+<!-- TikTok LIVE Studio: 1080x1920 (9:16). Pencere/tarayıcı kaynağı boyutu 1080 x 1920 olsun; sahne tam oturur (ölçek 2x). -->
 <meta name="claude:search" content="TikTok canlı yayını için 9:16 dikey Süper Lig takım yarışı. Yorum, beğeni, paylaşım ve 1 ile 100 jetonluk hediyelerle takımlar puan toplar, 50 jeton ve üzeri hediyede futbolcu farklı hareketlerle gol atar, en yüksek iki takım gece stadyumunda favori futbolcularıyla sürekli top çevirir. Futbol juggling ve canlı yayın overlay oyunu olarak da bilinir.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#070d1c;--text:#f2f5fb;--muted:#8b98b5;--gold:#ffc83d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:#03060d;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
-#wrap{position:relative;width:100%;height:100%}
-#stage{position:absolute;left:50%;top:50%;width:540px;height:960px;transform-origin:center;background:var(--bg);overflow:hidden}
+#wrap{position:relative;width:100%;height:100%;cursor:none}
+#wrap,#stage,#arena{-webkit-user-select:none;user-select:none}
+#stage{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;background:var(--bg);overflow:hidden}
 #list{position:relative;height:468px;background:linear-gradient(#0f1a38,#080f20)}
 .row{position:absolute;left:0;right:0;height:26px;display:flex;align-items:center;gap:7px;padding:0 10px;font-size:13px;font-weight:700;border-bottom:1px solid #ffffff10;transition:transform .6s cubic-bezier(.2,.9,.3,1);overflow:hidden}
 .row .bar{position:absolute;left:0;top:0;bottom:0;opacity:.5;transition:width .5s;z-index:0}
@@ -26,7 +28,9 @@ html,body{height:100%;margin:0;background:#03060d;color:var(--text);font-family:
 .row.fl{animation:fl .5s}
 @keyframes fl{0%{filter:brightness(2.2)}100%{filter:none}}
 #arena{display:block;width:540px;height:492px}
-#panel{position:fixed;right:8px;top:8px;z-index:9;font-size:13px}
+#panel{position:fixed;right:8px;top:8px;z-index:9;font-size:13px;opacity:0;transition:opacity .2s}
+#panel:hover,#panel:focus-within,#box.open{opacity:1}
+#panel:hover{cursor:default}
 #panel button,#panel select,#panel input{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid #334;background:#1b2740;color:#fff}
 #box{display:none;margin-top:6px;padding:8px;background:#121c31ee;border-radius:8px;gap:6px;flex-direction:column;width:230px}
 #box.open{display:flex}
@@ -36,7 +40,7 @@ html,body{height:100%;margin:0;background:#03060d;color:var(--text);font-family:
 <div id="wrap">
  <div id="stage">
   <div id="list"></div>
-  <canvas id="arena" width="540" height="492"></canvas>
+  <canvas id="arena" width="1080" height="984" style="width:540px;height:492px"></canvas>
  </div>
 </div>
 <div id="panel">
@@ -52,6 +56,8 @@ html,body{height:100%;margin:0;background:#03060d;color:var(--text);font-family:
   <input id="tn" type="number" value="1" title="tek hediye jetonu">
   <input id="tk" type="number" value="100" title="adet">
   <button id="tg">🌹 Hediye gönder (jeton × adet)</button>
+  <button id="mars">🎵 Tribün ezgisi: kapalı</button>
+  <input id="vol" type="range" min="0" max="100" value="60" title="Ses seviyesi">
   <button id="demo">DEMO: kapalı</button>
   <button id="rst">Sıfırla</button>
   <div style="color:#8b98b5;font-size:11px">Takım başına hediye: giftTeam(no, 1) ve giftTeam(no, 100). Klavye: a–r = takım 1–18 için 1 jeton, A–R (Shift) = 100 jeton. İzleyici için: onComment(kullanıcı, yazı), onLike(kullanıcı, adet), onShare(kullanıcı), onGift(kullanıcı, tekHediyeJetonu, adet, emoji)</div>
@@ -72,7 +78,7 @@ function render(fi){const o=order(),mx=Math.max(1,pts[o[0]]);
  o.forEach((i,k)=>{const r=rows[i];r.style.transform="translateY("+k*26+"px)";r.classList.toggle("t1",k===0);r.classList.toggle("t2",k===1);
   r.querySelector(".rk").textContent=k===0?"🥇":k===1?"🥈":k+1;r.querySelector(".pt").textContent=pts[i].toLocaleString("tr-TR");r.querySelector(".bar").style.width=Math.max(4,pts[i]/mx*100)+"%"});
  if(fi!=null){const r=rows[fi];r.classList.remove("fl");void r.offsetWidth;r.classList.add("fl")}
- setPlayers(o[0],o[1])}
+ setPlayers(o[0],o[1]);leadChanged(o[0])}
 function addPoints(no,p){const i=Number(no)-1;if(!(i>=0&&i<T.length))return;pts[i]+=Number(p)||0;render(i)}
 /* Eşleştirme ve olaylar */
 const nz=s=>String(s).toLocaleLowerCase("tr").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,"");
@@ -156,17 +162,18 @@ function drawGoal(dt){const e=cur,i=e.i,t0=T[i],col=t0[2]==="#111"?t0[3]:t0[2];e
   c.font="800 15px system-ui";c.lineWidth=4;c.fillStyle="#fff";const tx=t0[0]+" • "+e.u+" +"+e.coins+" puan";c.strokeText(tx,270,246);c.fillText(tx,270,246)}
  if(streak>1){c.fillStyle="#000a";c.fillRect(185,8,170,26);c.fillStyle="#ffc83d";c.font="800 15px system-ui";c.fillText("🔥 GOL SERİSİ x"+streak,270,26)}
  if(t>END){cur=null;if(!goalQ.length)streak=0}}
-let last=performance.now(),rot=0;
+let last=performance.now(),rot=0,Q=2;
 function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;const tm=n/1000;
  ft+=dt/1.15;if(ft>=1){ft-=1;const hx=dir?XA:XB;dir^=1;passes++;if(dir)sqB=1;else sqA=1;if(!cur)spark(dir?XB:XA,HY,boost>0?"#ff9a2a":"#fff",boost>0?18:8);if(boost>0)boost--}
  sqA=Math.max(0,sqA-dt*4);sqB=Math.max(0,sqB-dt*4);swap=Math.max(0,swap-dt*3);shake=Math.max(0,shake-dt);
- c.save();if(shake>0)c.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
+ c.setTransform(Q,0,0,Q,0,0);c.save();if(shake>0)c.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
  let g=c.createLinearGradient(0,0,0,170);g.addColorStop(0,"#050a1a");g.addColorStop(1,"#14224a");c.fillStyle=g;c.fillRect(0,0,540,492);
  crowd.forEach(p=>{c.globalAlpha=.55+.3*Math.sin(tm*3+p.p);c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y+Math.sin(tm*4+p.p)*2,5,0,7);c.fill()});c.globalAlpha=1;
  for(let k=0;k<9;k++){c.fillStyle=k%2?"#0f6b32":"#0c5a2a";c.fillRect(0,150+k*38,540,38)}
  c.strokeStyle="#ffffff40";c.lineWidth=3;c.strokeRect(12,160,516,320);c.beginPath();c.moveTo(270,160);c.lineTo(270,480);c.stroke();c.beginPath();c.arc(270,320,52,0,7);c.stroke();
  beam(40);beam(500);
  c.textAlign="center";
+ if(nowPlaying){c.fillStyle='#ffc83d';c.font='800 13px system-ui';c.shadowColor='#000';c.shadowBlur=6;c.fillText('🎵 '+nowPlaying+' tribün ezgisi',270,150);c.shadowBlur=0}
  if(msgT>0){msgT-=dt;c.globalAlpha=Math.min(1,msgT);c.fillStyle="#fff";c.font="800 15px system-ui";c.shadowColor="#000";c.shadowBlur=6;c.fillText(msg,270,182);c.shadowBlur=0;c.globalAlpha=1}
  if(!cur&&goalQ.length)startGoal();if(cur)drawGoal(dt);else{c.globalAlpha=1-swap*.7;player(XA,A,sqA,"#ffc83d");player(XB,B,sqB,"#7fd0ff");c.globalAlpha=1;
  const x0=dir?XB:XA,x1=dir?XA:XB,bx=x0+(x1-x0)*ft,by=HY-4*130*ft*(1-ft);rot+=dt*8*(dir?-1:1);
@@ -183,8 +190,10 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;const tm=n/1000;
 requestAnimationFrame(frame);
 /* Ölçek ve kontrol */
 const st=$("stage");
-function fit(){const s=Math.min(innerWidth/540,innerHeight/960);st.style.transform="translate(-50%,-50%) scale("+s+")"}
-addEventListener("resize",fit);fit();
+function fit(){const W=document.documentElement.clientWidth||innerWidth,H=document.documentElement.clientHeight||innerHeight,s=Math.min(W/540,H/960),d=window.devicePixelRatio||1;
+ const x=(W-540*s)/2,y=(H-960*s)/2;st.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";
+ Q=Math.min(4,Math.max(2,Math.ceil(s*d)));const w=540*Q,h=492*Q;if(cv.width!==w){cv.width=w;cv.height=h}}
+addEventListener("resize",fit);new ResizeObserver(fit).observe(document.documentElement);fit();
 const sel=$("sel");T.forEach((t,i)=>{const o=document.createElement("option");o.value=i+1;o.textContent=(i+1)+" - "+t[0];sel.appendChild(o)});
 $("gear").onclick=()=>$("box").classList.toggle("open");
 $("g1").onclick=()=>giftTeam(sel.value,1,"Panel");
@@ -197,6 +206,35 @@ let dm=null;$("demo").onclick=()=>{if(dm){clearInterval(dm);dm=null;$("demo").te
  dm=setInterval(()=>{const R=n=>Math.floor(Math.random()*n),u="izleyici"+R(40),r=Math.random();
   if(r<.12){const w=Math.random()<.5?R(3):R(T.length);onComment(u,T[w][0])}else if(r<.8)onLike(u,20+R(60));else if(r<.9)onShare(u);else if(r<.975)onGift(u,1);else if(r<.99)onGift(u,50);else onGift(u,100)},200);
  $("demo").textContent="DEMO: açık"}};
+/* Lider takımın tribün ezgisi: tamamen kod içinde üretilir, dosya gerekmez */
+let AC=null,master=null,chant=null,noiseBuf=null,audTeam=-1,anthemOn=false,anthemVol=.6,nowPlaying="";
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function audioInit(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=anthemVol;
+ const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+ noiseBuf=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1}
+function phrase(r,D){const ph=Array(16).fill(null);let last=0,s=0;
+ while(s<16){const on=r()<(s%4===0?.9:.45);if(on){const l=Math.min(16-s,r()<.4?2:r()<.2?3:1);last=Math.max(0,Math.min(D.length-1,last+Math.floor(r()*5)-2));ph[s]={d:D[last],l};s+=l}else s++}
+ ph[0]={d:0,l:2};ph[12]={d:0,l:3};ph[13]=null;ph[14]=null;ph[15]=null;return ph}
+function buildChant(i){const r=rng(i*977+13),D=[0,3,5,7,10,12,15],roots=[196,220,233,247,262,277,294,311,330,349,370,392,415,440,466,494,523,554];
+ const A=phrase(r,D),B=phrase(r,D);return{bpm:108+(i*7)%24,root:roots[i%roots.length],seq:[...A,...A,...B,...A]}}
+function kick(t,g){const o=AC.createOscillator(),e=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);
+ e.gain.setValueAtTime(1,t);e.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(e);e.connect(g);o.start(t);o.stop(t+.25)}
+function clap(t,g){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),e=AC.createGain();s.buffer=noiseBuf;f.type="bandpass";f.frequency.value=1600;f.Q.value=.9;
+ e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.7,t+.005);e.gain.exponentialRampToValueAtTime(.001,t+.13);s.connect(f);f.connect(e);e.connect(g);s.start(t);s.stop(t+.15)}
+function lead(t,f,dur,g){for(const dt of[-6,6]){const o=AC.createOscillator(),fl=AC.createBiquadFilter(),e=AC.createGain();o.type="sawtooth";o.frequency.value=f;o.detune.value=dt;
+ fl.type="lowpass";fl.frequency.setValueAtTime(900,t);fl.frequency.linearRampToValueAtTime(2400,t+.03);fl.frequency.exponentialRampToValueAtTime(900,t+dur);
+ e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(.16,t+.02);e.gain.setTargetAtTime(.0001,t+dur*.8,.05);o.connect(fl);fl.connect(e);e.connect(g);o.start(t);o.stop(t+dur+.4)}}
+function stopAnthem(){nowPlaying="";if(!chant)return;const c0=chant;chant=null;clearInterval(c0.iv);c0.g.gain.setTargetAtTime(0,AC.currentTime,.15);setTimeout(()=>c0.g.disconnect(),1500)}
+function playAnthem(i){stopAnthem();audioInit();AC.resume();const ch=buildChant(i),g=AC.createGain();g.connect(master);
+ const sd=60/ch.bpm/4;let step=0,nt=AC.currentTime+.1;
+ const iv=setInterval(()=>{while(nt<AC.currentTime+.3){const k=step%64,p=k%16;
+  if(p%4===0)kick(nt,g);if(p===4||p===12)clap(nt,g);
+  const n=ch.seq[k];if(n)lead(nt,ch.root*Math.pow(2,n.d/12),n.l*sd*.95,g);nt+=sd;step++}},25);
+ chant={iv,g};nowPlaying=T[i][0]}
+function leadChanged(i){if(pts[i]<=0||i===audTeam)return;audTeam=i;if(anthemOn)playAnthem(i)}
+$("mars").onclick=()=>{anthemOn=!anthemOn;$("mars").textContent="🎵 Tribün ezgisi: "+(anthemOn?"açık":"kapalı");if(anthemOn){audioInit();AC.resume();if(audTeam>=0)playAnthem(audTeam)}else stopAnthem()};
+$("vol").oninput=e=>{anthemVol=e.target.value/100;if(master)master.gain.value=anthemVol};
+$("rst").addEventListener("click",()=>{audTeam=-1;stopAnthem()});
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;if(e.key.length!==1)return;const k=e.key.toLowerCase().charCodeAt(0)-97;
  if(k>=0&&k<18)giftTeam(k+1,e.key===e.key.toUpperCase()?100:1,"Klavye")});
 render();
