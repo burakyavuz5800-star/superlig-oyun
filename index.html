@@ -171,8 +171,8 @@
     }
 
     .arena {
-      height: 158px;
-      min-height: 158px;
+      height: 148px;
+      min-height: 148px;
       flex-shrink: 0;
       position: relative;
       border-radius: 12px;
@@ -228,7 +228,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 0 24px 12px 24px;
+      padding: 0 24px 10px 24px;
     }
 
     .player {
@@ -282,7 +282,7 @@
 
     .ball {
       position: absolute;
-      bottom: 18px;
+      bottom: 16px;
       left: 50%;
       width: 16px;
       height: 16px;
@@ -479,35 +479,27 @@
       testTeamSelect.appendChild(opt);
     });
 
-    function toggleTestDrawer() {
+    toggleTestBtn.addEventListener("click", () => {
       testDrawerEl.classList.toggle("open");
-    }
-
-    toggleTestBtn.addEventListener("click", toggleTestDrawer);
-    document.addEventListener("keydown", (e) => {
-      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
-      if (e.key === "t" || e.key === "T" || e.key === "k" || e.key === "K") {
-        toggleTestDrawer();
-      }
     });
 
     function kickBall() {
       if (ballSide === "left") {
         leftPlayerEl.classList.add("kick");
         ballEl.style.left = "74%";
-        ballEl.style.bottom = "34px";
+        ballEl.style.bottom = "32px";
         setTimeout(() => {
           leftPlayerEl.classList.remove("kick");
-          ballEl.style.bottom = "18px";
+          ballEl.style.bottom = "16px";
         }, 220);
         ballSide = "right";
       } else {
         rightPlayerEl.classList.add("kick");
         ballEl.style.left = "26%";
-        ballEl.style.bottom = "34px";
+        ballEl.style.bottom = "32px";
         setTimeout(() => {
           rightPlayerEl.classList.remove("kick");
-          ballEl.style.bottom = "18px";
+          ballEl.style.bottom = "16px";
         }, 220);
         ballSide = "left";
       }
