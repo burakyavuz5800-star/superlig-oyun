@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Süper Lig Top Çevirme</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body {
+    background: #06090f;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    gap: 20px;
+    padding: 12px;
+    flex-wrap: wrap;
+  }
+
+  #game-stage {
+    width: 390px;
+    height: 750px;
+    background: #0b111e;
+    border: 2px solid #1e293b;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+  }
+
+  .standings-box {
+    background: #0d1526;
+    display: flex;
+    flex-direction: column;
+    padding: 3px 4px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .team-row {
+    display: grid;
+    grid-template-columns: 20px 18px auto 1fr 28px;
+    align-items: center;
+    gap: 6px;
+    height: 20.5px;
+    padding: 0 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    background: rgba(15, 23, 42, 0.65);
+  }
+  .team-row.highlight-1 {
+    background: linear-gradient(90deg, rgba(180, 120, 20, 0.35), rgba(30, 41, 59, 0.5));
+    border: 1px solid rgba(251, 191, 36, 0.6);
+  }
+  .team-row.highlight-2 {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(30, 41, 59, 0.5));
+    border: 1px solid rgba(56, 189, 248, 0.6);
+  }
+  .rank-cell { text-align: center; font-size: 10px; color: #94a3b8; }
+  .logo-circle {
+    width: 15px; height: 15px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 6.5px; font-weight: 900; color: #fff;
+    border: 1px solid rgba(255,255,255,0.65); text-shadow: 0 1px 1px #000;
+  }
+  .team-title { color: #f1f5f9; white-space: nowrap; }
+  .team-score { color: #f59e0b; font-weight: 800; padding-left: 4px; }
+  .rank-tag { text-align: right; color: #64748b; font-size: 9.5px; }
+
+  .stadium-lights-zone {
+    height: 112px;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,0.16) 0%, transparent 42%),
+      linear-gradient(200deg, rgba(255,255,255,0.16) 0%, transparent 42%),
+      #060911;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .crowd-dots {
+    position: absolute; inset: 8px 6px;
+    display: grid; grid-template-columns: repeat(22, 1fr); grid-template-rows: repeat(6, 1fr);
+    gap: 4px; opacity: 0.7;
+  }
+  .crowd-dot { width: 5px; height: 5px; border-radius: 50%; justify-self: center; align-self: center; }
+
+  #main-ball {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e2e8f0 70%, #94a3b8 100%);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.9), 0 0 8px #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; z-index: 4; position: relative;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ball-pass-left { animation: passLeft 0.55s ease-in-out; }
+  .ball-pass-right { animation: passRight 0.55s ease-in-out; }
+  @keyframes passLeft {
+    0% { transform: translateX(0) rotate(0deg) scale(1); }
+    45% { transform: translateX(-85px) translateY(22px) rotate(-180deg) scale(1.22); }
+    100% { transform: translateX(0) rotate(-360deg) scale(1); }
+  }
+  @keyframes passRight {
+    0% { transform: translateX(0) rotate(0deg) scale(1); }
+    45% { transform: translateX(85px) translateY(22px) rotate(180deg) scale(1.22); }
+    100% { transform: translateX(0) rotate(360deg) scale(1); }
+  }
+
+  .pitch-area {
+    flex: 1;
+    background: repeating-linear-gradient(90deg, #16803c 0px, #16803c 48px, #136c33 48px, #136c33 96px);
+    position: relative;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 8px 10px 6px 10px;
+  }
+  .pitch-border {
+    position: absolute; inset: 8px 10px 42px 10px;
+    border: 2px solid rgba(255, 255, 255, 0.25); pointer-events: none;
+  }
+  .pitch-midline { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: rgba(255, 255, 255, 0.25); transform: translateX(-50%); }
+  .pitch-circle { position: absolute; top: 52%; left: 50%; width: 78px; height: 78px; border: 2px solid rgba(255, 255, 255, 0.25); border-radius: 50%; transform: translate(-50%, -50%); }
+  .goal-box-left { position: absolute; left: 0; top: 25%; bottom: 25%; width: 34px; border: 2px solid rgba(255, 255, 255, 0.25); border-left: none; }
+  .goal-box-right { position: absolute; right: 0; top: 25%; bottom: 25%; width: 34px; border: 2px solid rgba(255, 255, 255, 0.25); border-right: none; }
+
+  .players-stage { position: relative; z-index: 3; display: flex; justify-content: space-around; align-items: center; margin-top: 8px; }
+  .avatar-wrap { display: flex; flex-direction: column; align-items: center; transition: transform 0.22s ease; }
+  .avatar-wrap.pulse { transform: scale(1.1) translateY(-5px); }
+  .avatar-halo { width: 32px; height: 8px; border-radius: 50%; margin-bottom: 2px; }
+  .halo-gold { border: 2.5px solid #fbbf24; box-shadow: 0 0 10px #fbbf24; }
+  .halo-cyan { border: 2.5px solid #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+
+  .avatar-hair {
+    width: 26px; height: 11px; border-radius: 12px 12px 3px 3px;
+    margin-bottom: -4px; z-index: 2; box-shadow: 0 1px 2px rgba(0,0,0,0.45);
+  }
+  .avatar-head {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(180deg, #ffedd5 0%, #fdba74 100%);
+    position: relative; margin-bottom: 1px; z-index: 1;
+    box-shadow: inset -3px -2px 5px rgba(154, 52, 18, 0.25);
+  }
+  .face-eyes {
+    position: absolute; top: 10px; left: 5px; right: 5px;
+    display: flex; justify-content: space-between;
+  }
+  .face-eye { width: 3.5px; height: 3.5px; background: #1e293b; border-radius: 50%; }
+  .face-smile {
+    position: absolute; bottom: 4px; left: 50%; width: 8px; height: 4px;
+    border-bottom: 2px solid #9a3412; border-radius: 0 0 6px 6px;
+    transform: translateX(-50%);
+  }
+
+  .avatar-body-row { display: flex; align-items: flex-start; }
+  .avatar-arm {
+    width: 7px; height: 35px;
+    background: linear-gradient(180deg, #fed7aa 0%, #fdba74 100%);
+    border-radius: 4px; margin-top: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .avatar-arm.left { transform: rotate(14deg); margin-right: 1px; }
+  .avatar-arm.right { transform: rotate(-14deg); margin-left: 1px; }
+
+  .avatar-kit {
+    width: 48px; height: 55px; border-radius: 8px 8px 2px 2px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 2px 3px rgba(255,255,255,0.28);
+    overflow: hidden;
+  }
+  .kit-collar {
+    position: absolute; top: 0; width: 16px; height: 6px;
+    background: rgba(255,255,255,0.85); border-radius: 0 0 8px 8px;
+  }
+  .kit-badge {
+    background: rgba(0, 0, 0, 0.62); color: #fff;
+    font-size: 7.5px; font-weight: 900; padding: 1px 4px;
+    border-radius: 3px; margin-bottom: 2px; z-index: 2;
+  }
+  .kit-number {
+    background: #fff; color: #0f172a;
+    font-size: 16px; font-weight: 900; padding: 1px 6px;
+    border-radius: 3px; line-height: 1.05; z-index: 2;
+  }
+  .avatar-shorts {
+    width: 48px; height: 14px; border-radius: 0 0 4px 4px;
+    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.35);
+  }
+  .avatar-legs { display: flex; gap: 10px; }
+  .avatar-leg {
+    width: 8px; height: 16px;
+    background: linear-gradient(180deg, #fed7aa 0%, #fed7aa 55%, #ffffff 55%, #ffffff 82%, #1e293b 82%);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .bottom-versus { position: relative; z-index: 3; display: flex; justify-content: space-around; align-items: center; margin-top: 2px; }
+  .vs-col { text-align: center; width: 145px; }
+  .vs-team-gold { color: #fbbf24; font-size: 12.5px; font-weight: 900; text-shadow: 0 1px 3px #000; }
+  .vs-team-cyan { color: #67e8f9; font-size: 12.5px; font-weight: 900; text-shadow: 0 1px 3px #000; }
+  .vs-player { color: #ffffff; font-size: 10.5px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+  .vs-pts { color: #ffffff; font-size: 15px; font-weight: 900; text-shadow: 0 1px 3px #000; }
+
+  .footer-rules { position: relative; z-index: 3; text-align: center; font-size: 10px; line-height: 1.3; padding-top: 2px; text-shadow: 0 1px 2px #000; }
+  .footer-rules .line1 { color: #e2e8f0; font-weight: 700; }
+  .footer-rules .line2 { color: #fde047; font-weight: 800; }
+
+  #popup-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .popup-pill {
+    position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%);
+    background: rgba(10, 15, 28, 0.92); border: 1px solid #fbbf24; color: #fff;
+    padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    white-space: nowrap; animation: riseFade 1.25s ease-out forwards;
+  }
+  @keyframes riseFade {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(0.9); }
+    20% { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+    100% { opacity: 0; transform: translate(-50%, -40px) scale(0.96); }
+  }
+
+  #sim-panel {
+    width: 310px; background: #111827; border: 1px solid #1f2937;
+    border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 11px;
+  }
+  #sim-panel h3 { font-size: 14px; color: #fbbf24; border-bottom: 1px solid #1f2937; padding-bottom: 8px; }
+  .panel-group { display: flex; flex-direction: column; gap: 6px; }
+  .panel-group label { font-size: 11px; color: #9ca3af; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button.ctrl-btn {
+    padding: 8px 6px; border-radius: 8px; border: 1px solid #374151;
+    background: #1f2937; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  button.ctrl-btn:hover { background: #374151; }
+  .btn-gs { background: #991b1b !important; border-color: #ef4444 !important; }
+  .btn-fb { background: #1e3a8a !important; border-color: #3b82f6 !important; }
+  .btn-gift { background: #92400e !important; border-color: #f59e0b !important; }
+  .log-box {
+    background: #090d16; border: 1px solid #1e293b; border-radius: 8px;
+    padding: 8px; font-size: 10.5px; color: #cbd5e1; max-height: 110px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+</style>
+</head>
+<body>
+
+  <div id="game-stage">
+    <div id="popup-layer"></div>
+    <div class="standings-box" id="standings-box"></div>
+
+    <div class="stadium-lights-zone">
+      <div class="crowd-dots" id="crowd-dots"></div>
+      <div id="main-ball">⚽</div>
+    </div>
+
+    <div class="pitch-area">
+      <div class="pitch-border">
+        <div class="pitch-midline"></div>
+        <div class="pitch-circle"></div>
+        <div class="goal-box-left"></div>
+        <div class="goal-box-right"></div>
+      </div>
+
+      <div class="players-stage">
+        <div class="avatar-wrap" id="left-avatar">
+          <div class="avatar-halo halo-gold"></div>
+          <div class="avatar-hair" id="left-hair"></div>
+          <div class="avatar-head">
+            <div class="face-eyes"><span class="face-eye"></span><span class="face-eye"></span></div>
+            <div class="face-smile"></div>
+          </div>
+          <div class="avatar-body-row">
+            <div class="avatar-arm left"></div>
+            <div class="avatar-kit" id="left-kit">
+              <span class="kit-collar"></span>
+              <span class="kit-badge" id="left-badge">GS</span>
+              <span class="kit-number" id="left-num">9</span>
+            </div>
+            <div class="avatar-arm right"></div>
+          </div>
+          <div class="avatar-shorts" id="left-shorts"></div>
+          <div class="avatar-legs"><div class="avatar-leg"></div><div class="avatar-leg"></div></div>
+        </div>
+
+        <div class="avatar-wrap" id="right-avatar">
+          <div class="avatar-halo halo-cyan"></div>
+          <div class="avatar-hair" id="right-hair"></div>
+          <div class="avatar-head">
+            <div class="face-eyes"><span class="face-eye"></span><span class="face-eye"></span></div>
+            <div class="face-smile"></div>
+          </div>
+          <div class="avatar-body-row">
+            <div class="avatar-arm left"></div>
+            <div class="avatar-kit" id="right-kit">
+              <span class="kit-collar"></span>
+              <span class="kit-badge" id="right-badge">FB</span>
+              <span class="kit-number" id="right-num">11</span>
+            </div>
+            <div class="avatar-arm right"></div>
+          </div>
+          <div class="avatar-shorts" id="right-shorts"></div>
+          <div class="avatar-legs"><div class="avatar-leg"></div><div class="avatar-leg"></div></div>
+        </div>
+      </div>
+
+      <div class="bottom-versus">
+        <div class="vs-col">
+          <div class="vs-team-gold" id="left-team-label">🏅 Galatasaray</div>
+          <div class="vs-player" id="left-player-label">Osimhen #9</div>
+          <div class="vs-pts" id="left-pts-label">0</div>
+        </div>
+        <div class="vs-col">
+          <div class="vs-team-cyan" id="right-team-label">🥈 Fenerbahçe</div>
+          <div class="vs-player" id="right-player-label">Greenwood #11</div>
+          <div class="vs-pts" id="right-pts-label">0</div>
+        </div>
+      </div>
+
+      <div class="footer-rules">
+        <div class="line1">Yorumuna takım adını yaz • 100 beğeni +1 • Paylaş +5</div>
+        <div class="line2">Önce yorumda takımını yaz, sonra hediye at</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sim-panel">
+    <h3>⚽ Canlı Yayın Test Paneli</h3>
+
+    <div class="panel-group">
+      <label>1. Yorumda Takım Seç (Önce Takım Yaz)</label>
+      <div class="btn-grid">
+        <button class="ctrl-btn btn-gs" onclick="handleChat('ahmet', 'Galatasaray')">💬 "Galatasaray"</button>
+        <button class="ctrl-btn btn-fb" onclick="handleChat('mehmet', 'Fenerbahçe')">💬 "Fenerbahçe"</button>
+        <button class="ctrl-btn" onclick="handleChat('can', 'Beşiktaş')">💬 "Beşiktaş"</button>
+        <button class="ctrl-btn" onclick="handleChat('ali', 'Trabzonspor')">💬 "Trabzonspor"</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <label>2. 100 Beğeni (+1) & Paylaş (+5)</label>
+      <div class="btn-grid">
+        <button class="ctrl-btn" onclick="handleLike('ahmet', 100)">❤️ 100 Beğeni (+1)</button>
+        <button class="ctrl-btn" onclick="handleShare('ahmet')">🔁 Paylaş (+5)</button>
+        <button class="ctrl-btn" onclick="handleLike('mehmet', 100)">❤️ 100 Beğeni (+1)</button>
+        <button class="ctrl-btn" onclick="handleShare('mehmet')">🔁 Paylaş (+5)</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <label>3. Jeton Puanları (1 / 100 / 1000)</label>
+      <div class="btn-grid">
+        <button class="ctrl-btn btn-gift" onclick="handleCoins('ahmet', 1)">🪙 1 Jeton (+1)</button>
+        <button class="ctrl-btn btn-gift" onclick="handleCoins('mehmet', 1)">🪙 1 Jeton (+1)</button>
+        <button class="ctrl-btn btn-gift" onclick="handleCoins('ahmet', 100)">💎 100 Jeton (+100)</button>
+        <button class="ctrl-btn btn-gift" onclick="handleCoins('mehmet', 1000)">👑 1000 Jeton (+1000)</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <label>4. Sıfırlama</label>
+      <div class="btn-grid">
+        <button class="ctrl-btn" onclick="resetAll()">🗑️ Skorları Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <label>Test Olay Kaydı</label>
+      <div class="log-box" id="test-log">Hazır. Takım seçip puan butonlarına bas.</div>
+    </div>
+  </div>
+
+<script>
+  const TEAMS = [
+    { id: 'gs', name: 'Galatasaray', abbr: 'GS', player: 'Osimhen #9', num: 9, c1: '#dc2626', c2: '#facc15', shorts: '#dc2626', hair: '#1c1917', stripe: true, pts: 0, keys: ['galatasaray', 'gs', 'cimbom'] },
+    { id: 'fb', name: 'Fenerbahçe', abbr: 'FB', player: 'Greenwood #11', num: 11, c1: '#1d4ed8', c2: '#facc15', shorts: '#1d4ed8', hair: '#292524', stripe: true, pts: 0, keys: ['fenerbahçe', 'fenerbahce', 'fb', 'kanarya'] },
+    { id: 'bjk', name: 'Beşiktaş', abbr: 'BJK', player: 'Rafa Silva #27', num: 27, c1: '#111827', c2: '#ffffff', shorts: '#111827', hair: '#3f2e21', stripe: true, pts: 0, keys: ['beşiktaş', 'besiktas', 'bjk', 'kartal'] },
+    { id: 'ts', name: 'Trabzonspor', abbr: 'TS', player: 'Banza #9', num: 9, c1: '#7f1d1d', c2: '#38bdf8', shorts: '#7f1d1d', hair: '#1c1917', stripe: true, pts: 0, keys: ['trabzonspor', 'ts', 'trabzon'] },
+    { id: 'ibfk', name: 'Başakşehir', abbr: 'İBFK', player: 'Piatek #9', num: 9, c1: '#ea580c', c2: '#1e3a8a', shorts: '#1e3a8a', hair: '#78350f', stripe: false, pts: 0, keys: ['başakşehir', 'basaksehir', 'ibfk'] },
+    { id: 'goz', name: 'Göztepe', abbr: 'GÖZ', player: 'Romulo #9', num: 9, c1: '#dc2626', c2: '#facc15', shorts: '#dc2626', hair: '#451a03', stripe: true, pts: 0, keys: ['göztepe', 'goztepe'] },
+    { id: 'sam', name: 'Samsunspor', abbr: 'SAM', player: 'Marius #9', num: 9, c1: '#dc2626', c2: '#ffffff', shorts: '#dc2626', hair: '#1c1917', stripe: true, pts: 0, keys: ['samsunspor', 'samsun'] },
+    { id: 'koc', name: 'Kocaelispor', abbr: 'KOC', player: 'Oğulcan #10', num: 10, c1: '#15803d', c2: '#111827', shorts: '#111827', hair: '#292524', stripe: true, pts: 0, keys: ['kocaelispor', 'kocaeli'] },
+    { id: 'gf', name: 'Gaziantep FK', abbr: 'GFK', player: 'Soares #10', num: 10, c1: '#991b1b', c2: '#111827', shorts: '#111827', hair: '#1c1917', stripe: true, pts: 0, keys: ['gaziantep'] },
+    { id: 'riz', name: 'Çaykur Rizespor', abbr: 'RİZ', player: 'Sowe #9', num: 9, c1: '#16a34a', c2: '#1e3a8a', shorts: '#1e3a8a', hair: '#1c1917', stripe: true, pts: 0, keys: ['rizespor', 'rize'] },
+    { id: 'kon', name: 'Konyaspor', abbr: 'KON', player: 'Kramer #9', num: 9, c1: '#15803d', c2: '#ffffff', shorts: '#15803d', hair: '#92400e', stripe: true, pts: 0, keys: ['konyaspor', 'konya'] },
+    { id: 'ala', name: 'Alanyaspor', abbr: 'ALA', player: 'Cordova #10', num: 10, c1: '#ea580c', c2: '#15803d', shorts: '#15803d', hair: '#1c1917', stripe: false, pts: 0, keys: ['alanyaspor', 'alanya'] },
+    { id: 'ame', name: 'Amed SF', abbr: 'AMD', player: 'Assombalonga #9', num: 9, c1: '#15803d', c2: '#dc2626', shorts: '#15803d', hair: '#1c1917', stripe: true, pts: 0, keys: ['amed', 'amed sf'] },
+    { id: 'kas', name: 'Kasımpaşa', abbr: 'KAS', player: 'Fall #11', num: 11, c1: '#1e3a8a', c2: '#ffffff', shorts: '#1e3a8a', hair: '#1c1917', stripe: true, pts: 0, keys: ['kasımpaşa', 'kasimpasa'] },
+    { id: 'eyu', name: 'Eyüpspor', abbr: 'EYP', player: 'Thiam #9', num: 9, c1: '#6b21a8', c2: '#facc15', shorts: '#6b21a8', hair: '#1c1917', stripe: false, pts: 0, keys: ['eyüpspor', 'eyupspor', 'eyüp'] },
+    { id: 'cor', name: 'Çorum FK', abbr: 'ÇOR', player: 'Geraldo #10', num: 10, c1: '#dc2626', c2: '#111827', shorts: '#111827', hair: '#292524', stripe: true, pts: 0, keys: ['çorum', 'corum'] },
+    { id: 'gen', name: 'Gençlerbirliği', abbr: 'GEN', player: 'Amilton #7', num: 7, c1: '#dc2626', c2: '#111827', shorts: '#111827', hair: '#3f2e21', stripe: true, pts: 0, keys: ['gençlerbirliği', 'genclerbirligi'] },
+    { id: 'erz', name: 'Erzurumspor', abbr: 'ERZ', player: 'Eren #9', num: 9, c1: '#2563eb', c2: '#ffffff', shorts: '#2563eb', hair: '#451a03', stripe: true, pts: 0, keys: ['erzurumspor', 'erzurum'] }
+  ];
+
+  const userSelections = {};
+  let passSide = 'left';
+
+  function writeLog(text) {
+    const box = document.getElementById('test-log');
+    if (box.innerText === 'Hazır. Takım seçip puan butonlarına bas.') box.innerText = '';
+    const line = document.createElement('div');
+    line.textContent = text;
+    box.prepend(line);
+  }
+
+  (function initCrowd() {
+    const box = document.getElementById('crowd-dots');
+    const colors = ['#38bdf8', '#facc15', '#ef4444', '#a855f7', '#22c55e', '#f97316'];
+    for (let i = 0; i < 132; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'crowd-dot';
+      dot.style.background = colors[(i * 7 + Math.floor(i / 22)) % colors.length];
+      box.appendChild(dot);
+    }
+  })();
+
+  function getSortedTeams() {
+    return [...TEAMS].sort((a, b) => b.pts - a.pts || TEAMS.indexOf(a) - TEAMS.indexOf(b));
+  }
+
+  function renderTable() {
+    const container = document.getElementById('standings-box');
+    const list = getSortedTeams();
+    container.innerHTML = '';
+
+    list.forEach((t, idx) => {
+      const row = document.createElement('div');
+      row.className = 'team-row';
+      if (idx === 0) row.classList.add('highlight-1');
+      if (idx === 1) row.classList.add('highlight-2');
+
+      const rankIcon = idx === 0 ? '🏅' : idx === 1 ? '🥈' : `${idx + 1}`;
+      row.innerHTML = `
+        <span class="rank-cell">${rankIcon}</span>
+        <span class="logo-circle" style="background:linear-gradient(135deg, ${t.c1}, ${t.c2})">${t.abbr.slice(0,2)}</span>
+        <span class="team-title">${t.name}</span>
+        <span class="team-score">${t.pts}</span>
+        <span class="rank-tag">#${idx + 1}</span>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  function applyKitStyle(kitEl, shortsEl, hairEl, team) {
+    if (team.stripe) {
+      kitEl.style.background = `repeating-linear-gradient(90deg, ${team.c1} 0px, ${team.c1} 12px, ${team.c2} 12px, ${team.c2} 24px)`;
+    } else {
+      kitEl.style.background = `linear-gradient(180deg, ${team.c1} 65%, ${team.c2} 65%)`;
+    }
+    shortsEl.style.background = team.shorts;
+    hairEl.style.background = team.hair;
+  }
+
+  function renderField() {
+    const sorted = getSortedTeams();
+    const leftTeam = sorted[0];
+    const rightTeam = sorted[1];
+
+    document.getElementById('left-badge').innerText = leftTeam.abbr;
+    document.getElementById('left-num').innerText = leftTeam.num;
+    applyKitStyle(
+      document.getElementById('left-kit'),
+      document.getElementById('left-shorts'),
+      document.getElementById('left-hair'),
+      leftTeam
+    );
+    document.getElementById('left-team-label').innerText = `🏅 ${leftTeam.name}`;
+    document.getElementById('left-player-label').innerText = leftTeam.player;
+    document.getElementById('left-pts-label').innerText = leftTeam.pts;
+
+    document.getElementById('right-badge').innerText = rightTeam.abbr;
+    document.getElementById('right-num').innerText = rightTeam.num;
+    applyKitStyle(
+      document.getElementById('right-kit'),
+      document.getElementById('right-shorts'),
+      document.getElementById('right-hair'),
+      rightTeam
+    );
+    document.getElementById('right-team-label').innerText = `🥈 ${rightTeam.name}`;
+    document.getElementById('right-player-label').innerText = rightTeam.player;
+    document.getElementById('right-pts-label').innerText = rightTeam.pts;
+  }
+
+  function showPopup(text) {
+    const layer = document.getElementById('popup-layer');
+    const el = document.createElement('div');
+    el.className = 'popup-pill';
+    el.innerText = text;
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 1250);
+  }
+
+  function animateBallPass() {
+    const ball = document.getElementById('main-ball');
+    ball.classList.remove('ball-pass-left', 'ball-pass-right');
+    void ball.offsetWidth;
+    ball.classList.add(passSide === 'left' ? 'ball-pass-left' : 'ball-pass-right');
+
+    const avatar = document.getElementById(passSide === 'left' ? 'left-avatar' : 'right-avatar');
+    avatar.classList.add('pulse');
+    setTimeout(() => avatar.classList.remove('pulse'), 240);
+
+    passSide = passSide === 'left' ? 'right' : 'left';
+  }
+
+  function addScore(teamId, points, sourceText) {
+    const team = TEAMS.find(t => t.id === teamId);
+    if (!team) return;
+    team.pts += points;
+
+    animateBallPass();
+    showPopup(`${sourceText} • ${team.name} +${points}`);
+    writeLog(`${sourceText} -> ${team.name} +${points} (Toplam: ${team.pts})`);
+    renderTable();
+    renderField();
+  }
+
+  function handleChat(user, message) {
+    const clean = (message || '').trim().toLowerCase();
+    const found = TEAMS.find(t => t.keys.some(k => clean === k || clean.includes(k)));
+    if (!found) return;
+    userSelections[user] = found.id;
+    writeLog(`💬 @${user} takımını seçti: ${found.name}`);
+  }
+
+  function handleLike(user, count = 100) {
+    const teamId = userSelections[user];
+    if (!teamId) {
+      showPopup(`⚠️ @${user} önce yorumda takımını yaz!`);
+      return;
+    }
+    const pts = Math.max(1, Math.floor(count / 100));
+    addScore(teamId, pts, `❤️ 100 Beğeni (@${user})`);
+  }
+
+  function handleShare(user) {
+    const teamId = userSelections[user];
+    if (!teamId) {
+      showPopup(`⚠️ @${user} önce yorumda takımını yaz!`);
+      return;
+    }
+    addScore(teamId, 5, `🔁 Paylaş (@${user})`);
+  }
+
+  function handleCoins(user, coins) {
+    const teamId = userSelections[user];
+    if (!teamId) {
+      showPopup(`⚠️ @${user} önce yorumda takımını yaz!`);
+      writeLog(`UYARI: @${user} takım seçmeden hediye/jeton gönderdi.`);
+      return;
+    }
+    const pts = coins === 1000 ? 1000 : coins === 100 ? 100 : 1;
+    addScore(teamId, pts, `🪙 ${coins} Jeton (@${user})`);
+  }
+
+  function resetAll() {
+    TEAMS.forEach(t => { t.pts = 0; });
+    writeLog('Tüm puanlar sıfırlandı.');
+    renderTable();
+    renderField();
+  }
+
+  (function connectLive() {
+    try {
+      const ws = new WebSocket('ws://localhost:21213/');
+      ws.onmessage = (evt) => {
+        const msg = JSON.parse(evt.data);
+        const d = msg.data || {};
+        if (msg.event === 'chat') handleChat(d.uniqueId, d.comment);
+        if (msg.event === 'like') handleLike(d.uniqueId, d.likeCount || 100);
+        if (msg.event === 'share') handleShare(d.uniqueId);
+        if (msg.event === 'gift' && !d.giftType) {
+          const coins = Number(d.diamondCount || d.coins || 1) * Number(d.repeatCount || 1);
+          handleCoins(d.uniqueId, coins);
+        }
+      };
+      ws.onclose = () => setTimeout(connectLive, 5000);
+    } catch (_) {}
+  })();
+
+  renderTable();
+  renderField();
+</script>
+</body>
+</html>
