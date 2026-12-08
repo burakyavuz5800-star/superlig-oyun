@@ -39,7 +39,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
       background: linear-gradient(180deg, #111827 0%, #0b101b 100%);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
@@ -171,8 +171,8 @@
     }
 
     .arena {
-      height: 158px;
-      min-height: 158px;
+      height: 164px;
+      min-height: 164px;
       flex-shrink: 0;
       position: relative;
       border-radius: 12px;
@@ -228,7 +228,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 0 24px 12px 24px;
+      padding: 0 24px 14px 24px;
     }
 
     .player {
@@ -240,7 +240,7 @@
     }
 
     .player.kick {
-      transform: translateY(-6px) scale(1.06);
+      transform: translateY(-5px) scale(1.05);
     }
 
     .player-label {
@@ -255,7 +255,7 @@
 
     .kit {
       width: 30px;
-      height: 28px;
+      height: 26px;
       border-radius: 8px 8px 4px 4px;
       display: flex;
       align-items: center;
@@ -274,7 +274,7 @@
 
     .leg {
       width: 6px;
-      height: 12px;
+      height: 11px;
       border-radius: 3px;
       background: #fde68a;
       border: 1px solid rgba(0, 0, 0, 0.4);
@@ -365,4 +365,273 @@
 <body>
   <div class="app">
     <div class="stage">
-      <div class
+      <div class="header">
+        <div class="title">SÜPER LİG TOP ÇEVİRME</div>
+        <div class="status-row">
+          <span id="wsStatus" class="ws-badge">TikFinity: Bekleniyor</span>
+          <button id="toggleTestBtn" class="toggle-test-btn" type="button">Test Paneli</button>
+        </div>
+      </div>
+
+      <div class="rules-bar">
+        100 Beğeni = +1 Puan · 1 Paylaşım = +5 Puan · 1 Jeton = +1 Puan · İlk 2 Takım Sahada
+      </div>
+
+      <div id="leaderboard" class="leaderboard"></div>
+
+      <div class="arena">
+        <div class="pitch-line"></div>
+        <div class="pitch-circle"></div>
+        <div class="matchup-banner">
+          <span id="leftTeamName">-</span>
+          <span>VS</span>
+          <span id="rightTeamName">-</span>
+        </div>
+        <div class="players-area">
+          <div id="leftPlayer" class="player">
+            <div id="leftLabel" class="player-label">-</div>
+            <div id="leftKit" class="kit" style="background:#dc2626;">1</div>
+            <div class="legs">
+              <div class="leg"></div>
+              <div class="leg"></div>
+            </div>
+          </div>
+          <div id="rightPlayer" class="player">
+            <div id="rightLabel" class="player-label">-</div>
+            <div id="rightKit" class="kit" style="background:#2563eb;">2</div>
+            <div class="legs">
+              <div class="leg"></div>
+              <div class="leg"></div>
+            </div>
+          </div>
+        </div>
+        <div id="ball" class="ball"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="testDrawer" class="test-drawer">
+    <h4>Canlı Yayın Test Paneli</h4>
+    <div class="test-section">
+      <label>Takım Seç & Puan Gönder</label>
+      <select id="testTeamSelect" class="test-select"></select>
+      <div class="test-grid">
+        <button id="btnLikes100" class="test-btn" type="button">100 Beğeni (+1)</button>
+        <button id="btnShare" class="test-btn" type="button">Paylaş (+5)</button>
+        <button id="btnCoin1" class="test-btn" type="button">1 Jeton (+1)</button>
+        <button id="btnCoin100" class="test-btn" type="button">100 Jeton (+100)</button>
+      </div>
+    </div>
+    <div class="test-section">
+      <button id="btnReset" class="test-btn" style="width:100%;" type="button">Puanları Sıfırla</button>
+    </div>
+  </div>
+
+  <script>
+    const TEAMS = [
+      { id: "gs", name: "Galatasaray", color: "#f59e0b" },
+      { id: "fb", name: "Fenerbahçe", color: "#eab308" },
+      { id: "bjk", name: "Beşiktaş", color: "#e2e8f0" },
+      { id: "ts", name: "Trabzonspor", color: "#991b1b" },
+      { id: "bas", name: "Başakşehir", color: "#f97316" },
+      { id: "goz", name: "Göztepe", color: "#ef4444" },
+      { id: "sam", name: "Samsunspor", color: "#dc2626" },
+      { id: "koc", name: "Kocaelispor", color: "#16a34a" },
+      { id: "ant", name: "Antalyaspor", color: "#b91c1c" },
+      { id: "ala", name: "Alanyaspor", color: "#ea580c" },
+      { id: "kon", name: "Konyaspor", color: "#22c55e" },
+      { id: "kay", name: "Kayserispor", color: "#d97706" },
+      { id: "kas", name: "Kasımpaşa", color: "#2563eb" },
+      { id: "riz", name: "Çaykur Rizespor", color: "#15803d" },
+      { id: "gaz", name: "Gaziantep FK", color: "#dc2626" },
+      { id: "eyu", name: "Eyüpspor", color: "#a855f7" },
+      { id: "bod", name: "Bodrum FK", color: "#0284c7" },
+      { id: "hat", name: "Hatayspor", color: "#7f1d1d" }
+    ];
+
+    const state = {
+      points: Object.fromEntries(TEAMS.map(t => [t.id, 0])),
+      likeBuffer: Object.fromEntries(TEAMS.map(t => [t.id, 0])),
+      userTeam: {}
+    };
+
+    let ballSide = "left";
+
+    const leaderboardEl = document.getElementById("leaderboard");
+    const leftTeamNameEl = document.getElementById("leftTeamName");
+    const rightTeamNameEl = document.getElementById("rightTeamName");
+    const leftLabelEl = document.getElementById("leftLabel");
+    const rightLabelEl = document.getElementById("rightLabel");
+    const leftKitEl = document.getElementById("leftKit");
+    const rightKitEl = document.getElementById("rightKit");
+    const leftPlayerEl = document.getElementById("leftPlayer");
+    const rightPlayerEl = document.getElementById("rightPlayer");
+    const ballEl = document.getElementById("ball");
+    const wsStatusEl = document.getElementById("wsStatus");
+    const testDrawerEl = document.getElementById("testDrawer");
+    const toggleTestBtn = document.getElementById("toggleTestBtn");
+    const testTeamSelect = document.getElementById("testTeamSelect");
+
+    TEAMS.forEach(t => {
+      const opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.name;
+      testTeamSelect.appendChild(opt);
+    });
+
+    function toggleTestDrawer() {
+      testDrawerEl.classList.toggle("open");
+    }
+
+    toggleTestBtn.addEventListener("click", toggleTestDrawer);
+    document.addEventListener("keydown", (e) => {
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+      if (e.key === "t" || e.key === "T" || e.key === "k" || e.key === "K") {
+        toggleTestDrawer();
+      }
+    });
+
+    function kickBall() {
+      if (ballSide === "left") {
+        leftPlayerEl.classList.add("kick");
+        ballEl.style.left = "74%";
+        ballEl.style.bottom = "34px";
+        setTimeout(() => {
+          leftPlayerEl.classList.remove("kick");
+          ballEl.style.bottom = "18px";
+        }, 220);
+        ballSide = "right";
+      } else {
+        rightPlayerEl.classList.add("kick");
+        ballEl.style.left = "26%";
+        ballEl.style.bottom = "34px";
+        setTimeout(() => {
+          rightPlayerEl.classList.remove("kick");
+          ballEl.style.bottom = "18px";
+        }, 220);
+        ballSide = "left";
+      }
+    }
+
+    function addPoints(teamId, pts) {
+      if (!Object.prototype.hasOwnProperty.call(state.points, teamId) || pts <= 0) return;
+      state.points[teamId] += pts;
+      kickBall();
+      render();
+    }
+
+    function handleLikes(teamId, count) {
+      if (!Object.prototype.hasOwnProperty.call(state.likeBuffer, teamId) || count <= 0) return;
+      state.likeBuffer[teamId] += count;
+      const earned = Math.floor(state.likeBuffer[teamId] / 100);
+      if (earned > 0) {
+        state.likeBuffer[teamId] %= 100;
+        addPoints(teamId, earned);
+      }
+    }
+
+    function matchTeamFromText(text) {
+      if (!text) return null;
+      const lower = String(text).toLowerCase();
+      for (const t of TEAMS) {
+        if (lower.includes(t.name.toLowerCase())) return t.id;
+      }
+      if (lower.includes("gs") || lower.includes("cimbom")) return "gs";
+      if (lower.includes("fb") || lower.includes("kanarya")) return "fb";
+      if (lower.includes("bjk") || lower.includes("kartal")) return "bjk";
+      if (lower.includes("ts") || lower.includes("fırtına")) return "ts";
+      return null;
+    }
+
+    function render() {
+      const sorted = [...TEAMS].sort((a, b) => state.points[b.id] - state.points[a.id]);
+      leaderboardEl.innerHTML = "";
+
+      sorted.forEach((team, idx) => {
+        const row = document.createElement("div");
+        row.className = "team-row" + (idx === 0 ? " top-one" : idx === 1 ? " top-two" : "");
+        row.innerHTML = `
+          <span class="rank">#${idx + 1}</span>
+          <span class="color-dot" style="background:${team.color};"></span>
+          <span class="team-name">${team.name}</span>
+          <span class="team-pts">${state.points[team.id]}</span>
+        `;
+        leaderboardEl.appendChild(row);
+      });
+
+      const first = sorted[0] || TEAMS[0];
+      const second = sorted[1] || TEAMS[1];
+
+      leftTeamNameEl.textContent = `${first.name} (${state.points[first.id]})`;
+      rightTeamNameEl.textContent = `${second.name} (${state.points[second.id]})`;
+      leftLabelEl.textContent = first.name;
+      rightLabelEl.textContent = second.name;
+      leftKitEl.style.background = first.color;
+      rightKitEl.style.background = second.color;
+    }
+
+    document.getElementById("btnLikes100").addEventListener("click", () => {
+      handleLikes(testTeamSelect.value, 100);
+    });
+    document.getElementById("btnShare").addEventListener("click", () => {
+      addPoints(testTeamSelect.value, 5);
+    });
+    document.getElementById("btnCoin1").addEventListener("click", () => {
+      addPoints(testTeamSelect.value, 1);
+    });
+    document.getElementById("btnCoin100").addEventListener("click", () => {
+      addPoints(testTeamSelect.value, 100);
+    });
+    document.getElementById("btnReset").addEventListener("click", () => {
+      TEAMS.forEach(t => {
+        state.points[t.id] = 0;
+        state.likeBuffer[t.id] = 0;
+      });
+      render();
+    });
+
+    function connectTikFinity() {
+      try {
+        const ws = new WebSocket("ws://localhost:21213/");
+        ws.onopen = () => {
+          wsStatusEl.textContent = "TikFinity: Bağlı";
+          wsStatusEl.classList.add("connected");
+        };
+        ws.onclose = () => {
+          wsStatusEl.textContent = "TikFinity: Kapalı";
+          wsStatusEl.classList.remove("connected");
+          setTimeout(connectTikFinity, 4000);
+        };
+        ws.onerror = () => {
+          wsStatusEl.textContent = "TikFinity: Bağlantı Yok";
+          wsStatusEl.classList.remove("connected");
+        };
+        ws.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            const data = payload.data || {};
+            const user = data.uniqueId || data.nickname || "anon";
+            const matched = matchTeamFromText(data.comment || data.giftName || "");
+            if (matched) state.userTeam[user] = matched;
+            const teamId = state.userTeam[user] || matched || "gs";
+
+            if (payload.event === "chat" && matched) {
+              state.userTeam[user] = matched;
+            } else if (payload.event === "like") {
+              handleLikes(teamId, Number(data.likeCount || 1));
+            } else if (payload.event === "share") {
+              addPoints(teamId, 5);
+            } else if (payload.event === "gift") {
+              const coins = Number(data.diamondCount || data.repeatCount || 1);
+              addPoints(teamId, coins);
+            }
+          } catch (_) {}
+        };
+      } catch (_) {}
+    }
+
+    render();
+    connectTikFinity();
+  </script>
+</body>
+</html>
