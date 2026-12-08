@@ -1,629 +1,205 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Süper Lig Top Çevirme</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #090d16;
-      color: #f8fafc;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      overflow: hidden;
-    }
-
-    .app {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 6px;
-      position: relative;
-    }
-
-    .stage {
-      width: 100%;
-      max-width: 460px;
-      height: 100%;
-      max-height: 920px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      background: linear-gradient(180deg, #111827 0%, #0b101b 100%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 8px;
-      position: relative;
-    }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .title {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #facc15;
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .ws-badge {
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      font-weight: 600;
-    }
-
-    .ws-badge.connected {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.4);
-    }
-
-    .toggle-test-btn {
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .toggle-test-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    .rules-bar {
-      font-size: 10px;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 8px;
-      padding: 4px 8px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .leaderboard {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: grid;
-      grid-template-rows: repeat(18, minmax(0, 1fr));
-      gap: 2px;
-      background: rgba(2, 6, 23, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 4px 6px;
-    }
-
-    .team-row {
-      display: grid;
-      grid-template-columns: 22px 14px 1fr auto;
-      align-items: center;
-      gap: 6px;
-      padding: 0 6px;
-      border-radius: 5px;
-      font-size: 11px;
-      line-height: 1;
-      background: rgba(255, 255, 255, 0.025);
-    }
-
-    .team-row.top-one {
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid rgba(250, 204, 21, 0.35);
-      font-weight: 700;
-    }
-
-    .team-row.top-two {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      font-weight: 700;
-    }
-
-    .rank {
-      color: #94a3b8;
-      font-weight: 700;
-      font-size: 10px;
-    }
-
-    .color-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-    }
-
-    .team-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .team-pts {
-      font-weight: 800;
-      color: #f8fafc;
-      font-size: 11px;
-    }
-
-    .arena {
-      height: 148px;
-      min-height: 148px;
-      flex-shrink: 0;
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(74, 222, 128, 0.35);
-      background: repeating-linear-gradient(
-        90deg,
-        #14532d 0px,
-        #14532d 36px,
-        #166534 36px,
-        #166534 72px
-      );
-    }
-
-    .pitch-line {
-      position: absolute;
-      left: 50%;
-      top: 10%;
-      bottom: 10%;
-      width: 2px;
-      background: rgba(255, 255, 255, 0.25);
-      transform: translateX(-50%);
-    }
-
-    .pitch-circle {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      transform: translate(-50%, -50%);
-    }
-
-    .matchup-banner {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(0, 0, 0, 0.45);
-    }
-
-    .players-area {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: calc(100% - 26px);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding: 0 24px 10px 24px;
-    }
-
-    .player {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      transition: transform 0.16s ease;
-    }
-
-    .player.kick {
-      transform: translateY(-6px) scale(1.06);
-    }
-
-    .player-label {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      white-space: nowrap;
-    }
-
-    .kit {
-      width: 30px;
-      height: 28px;
-      border-radius: 8px 8px 4px 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 12px;
-      color: #fff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-      border: 2px solid rgba(255, 255, 255, 0.7);
-    }
-
-    .legs {
-      display: flex;
-      gap: 6px;
-    }
-
-    .leg {
-      width: 6px;
-      height: 12px;
-      border-radius: 3px;
-      background: #fde68a;
-      border: 1px solid rgba(0, 0, 0, 0.4);
-    }
-
-    .ball {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 75%);
-      border: 1.5px solid #0f172a;
-      transform: translateX(-50%);
-      transition: left 0.35s ease, bottom 0.2s ease, transform 0.35s ease;
-      z-index: 3;
-    }
-
-    .test-drawer {
-      display: none;
-      position: fixed;
-      top: 42px;
-      right: 12px;
-      width: 260px;
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 12px;
-      padding: 10px;
-      z-index: 50;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-    }
-
-    .test-drawer.open {
-      display: block;
-    }
-
-    .test-drawer h4 {
-      font-size: 12px;
-      margin-bottom: 8px;
-      color: #facc15;
-    }
-
-    .test-section {
-      margin-bottom: 8px;
-    }
-
-    .test-section label {
-      display: block;
-      font-size: 10px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-    }
-
-    .test-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-    }
-
-    .test-btn {
-      font-size: 10px;
-      padding: 5px 6px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .test-btn:hover {
-      background: rgba(255, 255, 255, 0.18);
-    }
-
-    select.test-select {
-      width: 100%;
-      padding: 4px 6px;
-      border-radius: 6px;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-size: 11px;
-      margin-bottom: 4px;
-    }
-  </style>
+<meta charset="utf-8">
+<title>Süper Lig Top Çevirme</title>
+<meta name="claude:search" content="TikTok canlı yayını için 9:16 dikey Süper Lig takım yarışı. Yorum, beğeni, paylaşım ve 1 ile 100 jetonluk hediyelerle takımlar puan toplar, 50 jeton ve üzeri hediyede futbolcu farklı hareketlerle gol atar, en yüksek iki takım gece stadyumunda favori futbolcularıyla sürekli top çevirir. Futbol juggling ve canlı yayın overlay oyunu olarak da bilinir.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#070d1c;--text:#f2f5fb;--muted:#8b98b5;--gold:#ffc83d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#03060d;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#wrap{position:relative;width:100%;height:100%}
+#stage{position:absolute;left:50%;top:50%;width:540px;height:960px;transform-origin:center;background:var(--bg);overflow:hidden}
+#list{position:relative;height:468px;background:linear-gradient(#0f1a38,#080f20)}
+.row{position:absolute;left:0;right:0;height:26px;display:flex;align-items:center;gap:7px;padding:0 10px;font-size:13px;font-weight:700;border-bottom:1px solid #ffffff10;transition:transform .6s cubic-bezier(.2,.9,.3,1);overflow:hidden}
+.row .bar{position:absolute;left:0;top:0;bottom:0;opacity:.5;transition:width .5s;z-index:0}
+.row>*{position:relative;z-index:1}
+.rk{width:22px;text-align:center;color:var(--muted);font-size:12px}
+.bd{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:6px;font-weight:800;color:#fff;border:2px solid #fff4;flex:none;text-shadow:0 1px 2px #000}
+.nm{flex:none;max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000a}
+.gf{font-size:12px;letter-spacing:1px}
+.no{color:#ffffff70;font-size:10px;width:22px}
+.pt{font-variant-numeric:tabular-nums;color:var(--gold);flex:1;text-align:left;font-size:14px;margin-left:6px}
+.row.t1{box-shadow:inset 0 0 0 1px #ffc83d,inset 0 0 18px #ffc83d66;background:rgba(255,200,61,.18)}
+.row.t2{box-shadow:inset 0 0 0 1px #7fd0ff,inset 0 0 18px #7fd0ff55;background:rgba(127,208,255,.16)}
+.row.fl{animation:fl .5s}
+@keyframes fl{0%{filter:brightness(2.2)}100%{filter:none}}
+#arena{display:block;width:540px;height:492px}
+#panel{position:fixed;right:8px;top:8px;z-index:9;font-size:13px}
+#panel button,#panel select,#panel input{font:inherit;padding:6px 8px;border-radius:6px;border:1px solid #334;background:#1b2740;color:#fff}
+#box{display:none;margin-top:6px;padding:8px;background:#121c31ee;border-radius:8px;gap:6px;flex-direction:column;width:230px}
+#box.open{display:flex}
+</style>
 </head>
 <body>
-  <div class="app">
-    <div class="stage">
-      <div class="header">
-        <div class="title">SÜPER LİG TOP ÇEVİRME</div>
-        <div class="status-row">
-          <span id="wsStatus" class="ws-badge">TikFinity: Bekleniyor</span>
-          <button id="toggleTestBtn" class="toggle-test-btn" type="button">Test Paneli</button>
-        </div>
-      </div>
-
-      <div class="rules-bar">
-        100 Beğeni = +1 Puan · 1 Paylaşım = +5 Puan · 1 Jeton = +1 Puan · İlk 2 Takım Sahada
-      </div>
-
-      <div id="leaderboard" class="leaderboard"></div>
-
-      <div class="arena">
-        <div class="pitch-line"></div>
-        <div class="pitch-circle"></div>
-        <div class="matchup-banner">
-          <span id="leftTeamName">-</span>
-          <span>VS</span>
-          <span id="rightTeamName">-</span>
-        </div>
-        <div class="players-area">
-          <div id="leftPlayer" class="player">
-            <div id="leftLabel" class="player-label">-</div>
-            <div id="leftKit" class="kit" style="background:#dc2626;">1</div>
-            <div class="legs">
-              <div class="leg"></div>
-              <div class="leg"></div>
-            </div>
-          </div>
-          <div id="rightPlayer" class="player">
-            <div id="rightLabel" class="player-label">-</div>
-            <div id="rightKit" class="kit" style="background:#2563eb;">2</div>
-            <div class="legs">
-              <div class="leg"></div>
-              <div class="leg"></div>
-            </div>
-          </div>
-        </div>
-        <div id="ball" class="ball"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="testDrawer" class="test-drawer">
-    <h4>Canlı Yayın Test Paneli</h4>
-    <div class="test-section">
-      <label>Takım Seç & Puan Gönder</label>
-      <select id="testTeamSelect" class="test-select"></select>
-      <div class="test-grid">
-        <button id="btnLikes100" class="test-btn" type="button">100 Beğeni (+1)</button>
-        <button id="btnShare" class="test-btn" type="button">Paylaş (+5)</button>
-        <button id="btnCoin1" class="test-btn" type="button">1 Jeton (+1)</button>
-        <button id="btnCoin100" class="test-btn" type="button">100 Jeton (+100)</button>
-      </div>
-    </div>
-    <div class="test-section">
-      <button id="btnReset" class="test-btn" style="width:100%;" type="button">Puanları Sıfırla</button>
-    </div>
-  </div>
-
-  <script>
-    const TEAMS = [
-      { id: "gs", name: "Galatasaray", color: "#f59e0b" },
-      { id: "fb", name: "Fenerbahçe", color: "#eab308" },
-      { id: "bjk", name: "Beşiktaş", color: "#e2e8f0" },
-      { id: "ts", name: "Trabzonspor", color: "#991b1b" },
-      { id: "bas", name: "Başakşehir", color: "#f97316" },
-      { id: "goz", name: "Göztepe", color: "#ef4444" },
-      { id: "sam", name: "Samsunspor", color: "#dc2626" },
-      { id: "koc", name: "Kocaelispor", color: "#16a34a" },
-      { id: "ant", name: "Antalyaspor", color: "#b91c1c" },
-      { id: "ala", name: "Alanyaspor", color: "#ea580c" },
-      { id: "kon", name: "Konyaspor", color: "#22c55e" },
-      { id: "kay", name: "Kayserispor", color: "#d97706" },
-      { id: "kas", name: "Kasımpaşa", color: "#2563eb" },
-      { id: "riz", name: "Çaykur Rizespor", color: "#15803d" },
-      { id: "gaz", name: "Gaziantep FK", color: "#dc2626" },
-      { id: "eyu", name: "Eyüpspor", color: "#a855f7" },
-      { id: "bod", name: "Bodrum FK", color: "#0284c7" },
-      { id: "hat", name: "Hatayspor", color: "#7f1d1d" }
-    ];
-
-    const state = {
-      points: Object.fromEntries(TEAMS.map(t => [t.id, 0])),
-      likeBuffer: Object.fromEntries(TEAMS.map(t => [t.id, 0])),
-      userTeam: {}
-    };
-
-    let ballSide = "left";
-
-    const leaderboardEl = document.getElementById("leaderboard");
-    const leftTeamNameEl = document.getElementById("leftTeamName");
-    const rightTeamNameEl = document.getElementById("rightTeamName");
-    const leftLabelEl = document.getElementById("leftLabel");
-    const rightLabelEl = document.getElementById("rightLabel");
-    const leftKitEl = document.getElementById("leftKit");
-    const rightKitEl = document.getElementById("rightKit");
-    const leftPlayerEl = document.getElementById("leftPlayer");
-    const rightPlayerEl = document.getElementById("rightPlayer");
-    const ballEl = document.getElementById("ball");
-    const wsStatusEl = document.getElementById("wsStatus");
-    const testDrawerEl = document.getElementById("testDrawer");
-    const toggleTestBtn = document.getElementById("toggleTestBtn");
-    const testTeamSelect = document.getElementById("testTeamSelect");
-
-    TEAMS.forEach(t => {
-      const opt = document.createElement("option");
-      opt.value = t.id;
-      opt.textContent = t.name;
-      testTeamSelect.appendChild(opt);
-    });
-
-    toggleTestBtn.addEventListener("click", () => {
-      testDrawerEl.classList.toggle("open");
-    });
-
-    function kickBall() {
-      if (ballSide === "left") {
-        leftPlayerEl.classList.add("kick");
-        ballEl.style.left = "74%";
-        ballEl.style.bottom = "32px";
-        setTimeout(() => {
-          leftPlayerEl.classList.remove("kick");
-          ballEl.style.bottom = "16px";
-        }, 220);
-        ballSide = "right";
-      } else {
-        rightPlayerEl.classList.add("kick");
-        ballEl.style.left = "26%";
-        ballEl.style.bottom = "32px";
-        setTimeout(() => {
-          rightPlayerEl.classList.remove("kick");
-          ballEl.style.bottom = "16px";
-        }, 220);
-        ballSide = "left";
-      }
-    }
-
-    function addPoints(teamId, pts) {
-      if (!state.points.hasOwnProperty(teamId) || pts <= 0) return;
-      state.points[teamId] += pts;
-      kickBall();
-      render();
-    }
-
-    function handleLikes(teamId, count) {
-      if (!state.likeBuffer.hasOwnProperty(teamId) || count <= 0) return;
-      state.likeBuffer[teamId] += count;
-      const earned = Math.floor(state.likeBuffer[teamId] / 100);
-      if (earned > 0) {
-        state.likeBuffer[teamId] %= 100;
-        addPoints(teamId, earned);
-      }
-    }
-
-    function matchTeamFromText(text) {
-      if (!text) return null;
-      const lower = String(text).toLowerCase();
-      for (const t of TEAMS) {
-        if (lower.includes(t.name.toLowerCase())) return t.id;
-      }
-      if (lower.includes("gs") || lower.includes("cimbom")) return "gs";
-      if (lower.includes("fb") || lower.includes("kanarya")) return "fb";
-      if (lower.includes("bjk") || lower.includes("kartal")) return "bjk";
-      if (lower.includes("ts") || lower.includes("fırtına")) return "ts";
-      return null;
-    }
-
-    function render() {
-      const sorted = [...TEAMS].sort((a, b) => state.points[b.id] - state.points[a.id]);
-      leaderboardEl.innerHTML = "";
-
-      sorted.forEach((team, idx) => {
-        const row = document.createElement("div");
-        row.className = "team-row" + (idx === 0 ? " top-one" : idx === 1 ? " top-two" : "");
-        row.innerHTML = `
-          <span class="rank">#${idx + 1}</span>
-          <span class="color-dot" style="background:${team.color};"></span>
-          <span class="team-name">${team.name}</span>
-          <span class="team-pts">${state.points[team.id]}</span>
-        `;
-        leaderboardEl.appendChild(row);
-      });
-
-      const first = sorted[0] || TEAMS[0];
-      const second = sorted[1] || TEAMS[1];
-
-      leftTeamNameEl.textContent = `${first.name} (${state.points[first.id]})`;
-      rightTeamNameEl.textContent = `${second.name} (${state.points[second.id]})`;
-      leftLabelEl.textContent = first.name;
-      rightLabelEl.textContent = second.name;
-      leftKitEl.style.background = first.color;
-      rightKitEl.style.background = second.color;
-    }
-
-    document.getElementById("btnLikes100").addEventListener("click", () => {
-      handleLikes(testTeamSelect.value, 100);
-    });
-    document.getElementById("btnShare").addEventListener("click", () => {
-      addPoints(testTeamSelect.value, 5);
-    });
-    document.getElementById("btnCoin1").addEventListener("click", () => {
-      addPoints(testTeamSelect.value, 1);
-    });
-    document.getElementById("btnCoin100").addEventListener("click", () => {
-      addPoints(testTeamSelect.value, 100);
-    });
-    document.getElementById("btnReset").addEventListener("click", () => {
-      TEAMS.forEach(t => {
-        state.points[t.id] = 0;
-        state.likeBuffer[t.id] = 0;
-      });
-      render();
-    });
-
-    function connectTikFinity() {
-      try {
-        const ws = new WebSocket("ws://localhost:21213/");
-        ws.onopen = () => {
-          wsStatusEl.textContent = "TikFinity: Bağlı";
-          wsStatusEl.classList.add("connected");
-        };
-        ws.onclose = () => {
-          wsStatusEl.textContent = "TikFinity: Kapalı";
-          wsStatusEl.classList.remove("connected");
-          setTimeout(connectTikFinity, 4000);
-        };
-        ws.onerror = () => {
-          wsStatusEl.textContent = "TikFinity: Bağlantı Yok";
-          wsStatusEl.classList.remove("connected");
-        };
-        ws.onmessage = (event) => {
-          try {
-            const payload = JSON.parse(event.data);
-            const data = payload.data || {};
-            const user = data.uniqueId || data.nickname || "anon";
-            const matched = matchTeamFromText(data.comment || data.giftName || "");
-            if (matched) state.userTeam[user] = matched;
-            const teamId = state.userTeam[user] || matched || "gs";
-
-            if (payload.event === "chat" && matched) {
-              state.userTeam[user] = matched;
-            } else if (payload.event === "like") {
-              handleLikes(teamId, Number(data.likeCount || 1));
-            } else if (payload.event === "share") {
-              addPoints(teamId, 5);
-            } else if (payload.event === "gift") {
-              const coins = Number(data.diamondCount || data.repeatCount || 1);
-              addPoints(teamId, coins);
-            }
-          } catch (_) {}
-        };
-      } catch (_) {}
-    }
-
-    render();
-    connectTikFinity();
-  </script>
+<div id="wrap">
+ <div id="stage">
+  <div id="list"></div>
+  <canvas id="arena" width="540" height="492"></canvas>
+ </div>
+</div>
+<div id="panel">
+ <button id="gear">⚙</button>
+ <div id="box">
+  <select id="sel"></select>
+  <button id="g1">Takımın 1 jetonluk hediyesi (+1)</button>
+  <button id="g50">50 jetonluk hediye (+50)</button>
+  <button id="g100">100 jetonluk hediye (+100)</button>
+  <input id="tu" placeholder="kullanıcı" value="ali">
+  <input id="tt" placeholder="yorum: galatasaray">
+  <button id="tc">Yorum gönder</button>
+  <input id="tn" type="number" value="1" title="tek hediye jetonu">
+  <input id="tk" type="number" value="100" title="adet">
+  <button id="tg">🌹 Hediye gönder (jeton × adet)</button>
+  <button id="demo">DEMO: kapalı</button>
+  <button id="rst">Sıfırla</button>
+  <div style="color:#8b98b5;font-size:11px">Takım başına hediye: giftTeam(no, 1) ve giftTeam(no, 100). Klavye: a–r = takım 1–18 için 1 jeton, A–R (Shift) = 100 jeton. İzleyici için: onComment(kullanıcı, yazı), onLike(kullanıcı, adet), onShare(kullanıcı), onGift(kullanıcı, tekHediyeJetonu, adet, emoji)</div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const T=[["Galatasaray","GS","#e8112d","#fdb913"],["Fenerbahçe","FB","#102b6a","#ffd400"],["Beşiktaş","BJK","#111","#888"],["Trabzonspor","TS","#7a1233","#1e9bd7"],["Başakşehir","İBFK","#f26b21","#1b2a5a"],["Göztepe","GÖZ","#e5202e","#f5d000"],["Samsunspor","SAM","#d4202c","#fff"],["Kocaelispor","KOC","#0a7a3b","#111"],["Gaziantep FK","GFK","#d4202c","#111"],["Çaykur Rizespor","RİZ","#0b7a3e","#1e5fa8"],["Konyaspor","KON","#0a7a3b","#fff"],["Alanyaspor","ALA","#f08a1c","#0a7a3b"],["Amed SF","AMD","#c8102e","#0a7a3b"],["Kasımpaşa","KAS","#1a3b8b","#fff"],["Eyüpspor","EYP","#6a2a8a","#ffd400"],["Çorum FK","ÇOR","#d4202c","#111"],["Gençlerbirliği","GEN","#d4202c","#111"],["Erzurumspor","ERZ","#1e5fa8","#fff"]];
+const G=[[["🌹","Gül"],["🐻","Ayı"]],[["🌼","Papatya"],["🐤","Kanarya"]],[["🖤","Siyah Kalp"],["🦅","Kartal"]],[["🐟","Hamsi"],["🌊","Dalga"]],[["🍊","Portakal"],["🔥","Ateş"]],[["🧿","Nazar"],["🌟","Yıldız"]],[["🛳️","Gemi"],["🚀","Roket"]],[["🍀","Yonca"],["🐯","Kaplan"]],[["🥜","Fıstık"],["🍯","Bal"]],[["🍵","Çay"],["🌧️","Yağmur"]],[["🥖","Ekmek"],["🌀","Semazen"]],[["🍌","Muz"],["🏰","Kale"]],[["🍉","Karpuz"],["🏯","Sur"]],[["⚓","Çapa"],["🦈","Köpekbalığı"]],[["🌙","Hilal"],["🕌","Cami"]],[["🫘","Leblebi"],["🏺","Çömlek"]],[["🍐","Armut"],["🐐","Tiftik Keçisi"]],[["❄️","Kar"],["🏔️","Dağ"]]];
+const P=[["Osimhen",9],["Greenwood",11],["Vlahović",28],["Franculino",9],["Bertuğ",null],["Juan",null],["Bayo",null],["Petković",null],["Kozłowski",null],["Mihăilă",null],["Muleka",null],["Hagi",null],["Orban",null],["Benedyczak",null],["Sabiri",null],["Ünder",null],["A. Traoré",null],["Kerk",null]];
+const pts=T.map(()=>0),likeAcc=T.map(()=>0),users={};
+const list=$("list");
+const rows=T.map((t,i)=>{const r=document.createElement("div");r.className="row";
+ r.innerHTML='<i class="bar" style="background:linear-gradient(90deg,'+t[2]+','+t[3]+'88,transparent)"></i><b class="rk"></b><span class="bd" style="background:linear-gradient(135deg,'+t[2]+' 55%,'+t[3]+' 55%)">'+t[1]+'</span><span class="nm">'+t[0]+'</span><b class="pt">0</b><span class="no">#'+(i+1)+'</span>';
+ r.style.transform="translateY("+i*26+"px)";list.appendChild(r);return r});
+const order=()=>T.map((_,i)=>i).sort((a,b)=>pts[b]-pts[a]||a-b);
+function render(fi){const o=order(),mx=Math.max(1,pts[o[0]]);
+ o.forEach((i,k)=>{const r=rows[i];r.style.transform="translateY("+k*26+"px)";r.classList.toggle("t1",k===0);r.classList.toggle("t2",k===1);
+  r.querySelector(".rk").textContent=k===0?"🥇":k===1?"🥈":k+1;r.querySelector(".pt").textContent=pts[i].toLocaleString("tr-TR");r.querySelector(".bar").style.width=Math.max(4,pts[i]/mx*100)+"%"});
+ if(fi!=null){const r=rows[fi];r.classList.remove("fl");void r.offsetWidth;r.classList.add("fl")}
+ setPlayers(o[0],o[1])}
+function addPoints(no,p){const i=Number(no)-1;if(!(i>=0&&i<T.length))return;pts[i]+=Number(p)||0;render(i)}
+/* Eşleştirme ve olaylar */
+const nz=s=>String(s).toLocaleLowerCase("tr").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,"");
+const keys=T.map(t=>[nz(t[0]),nz(t[1])]);
+function findTeam(txt){const x=nz(txt);if(/^\d{1,2}$/.test(x)){const n=+x;return n>=1&&n<=T.length?n-1:-1}
+ for(let i=0;i<T.length;i++){if(x.includes(keys[i][0])||(x.length>=2&&x===keys[i][1]))return i}
+ for(let i=0;i<T.length;i++){if(x.length>=4&&keys[i][0].startsWith(x.slice(0,4)))return i}return -1}
+let msg="",msgT=0,parts=[],banner=null,shake=0,boost=0;
+const note=t=>{msg=t;msgT=3};
+function onComment(u,txt){const i=findTeam(txt);if(i<0)return;users[u]=i;addPoints(i+1,1);note(u+" → "+T[i][0]+" +1")}
+function onLike(u,n){const i=users[u];if(i==null)return;likeAcc[i]+=(n||1);const p=Math.floor(likeAcc[i]/100);if(p>0){likeAcc[i]-=p*100;addPoints(i+1,p)}}
+function onShare(u){const i=users[u];if(i==null)return;addPoints(i+1,5);note(u+" paylaştı → "+T[i][0]+" +5")}
+function giftTeam(no,coins,u,emoji){const i=Number(no)-1;if(!(i>=0&&i<T.length))return;coins=coins||1;addPoints(no,coins);if(coins>=50){goalQ.push({i,coins,u:u||"Hediye",emoji});if(goalQ.length>25)goalQ.shift()}else fx(i,coins,u||"Hediye",emoji)}
+function onGift(u,coins,count,emoji){const i=users[u];if(i==null){note("Önce yorumda takımını yaz: "+u);return}giftTeam(i+1,(coins||1)*(count||1),u,emoji)}
+Object.assign(window,{addPoints,onComment,onLike,onShare,onGift,giftTeam});
+/* Arena */
+const cv=$("arena"),c=cv.getContext("2d");
+let A=0,B=1,passes=0,ft=0,dir=0,sqA=0,sqB=0,swap=0,trail=[];
+const XA=135,XB=405,GY=380,HY=208;
+function setPlayers(a,b){if(a!==A||b!==B){A=a;B=b;swap=1}}
+const crowd=Array.from({length:150},(_,i)=>({x:(i%30)*18+9,y:34+Math.floor(i/30)*21,c:"hsl("+Math.floor(Math.random()*360)+",70%,55%)",p:Math.random()*6}));
+function spark(x,y,col,n){for(let k=0;k<n;k++)parts.push({cf:1,x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*220,l:.6,c:col,r:3})}
+function fx(i,coins,u,emoji){const big=coins>=100,x=i===A?XA:i===B?XB:100+Math.random()*340,g=[emoji||"🌹",""],t=T[i];
+ for(let k=0;k<(big?14:1);k++)parts.push({e:g[0],x:x+(Math.random()-.5)*60,y:GY-90,vx:(Math.random()-.5)*(big?170:30),vy:-100-Math.random()*(big?200:40),l:2.2,s:big?34:26});
+ if(big){for(let k=0;k<80;k++)parts.push({cf:1,x:270,y:180,vx:(Math.random()-.5)*440,vy:-300*Math.random(),l:2.6,c:"hsl("+Math.floor(Math.random()*360)+",90%,60%)",r:Math.random()*3+3});
+  shake=.6;boost=6;banner={e:g[0],t:u+" → "+t[0]+" ("+g[1]+")",s:"+"+coins,l:2.6,c:t[2]==="#111"?t[3]:t[2]}}
+ else note(g[0]+" "+u+" → "+t[0]+" +"+coins)}
+function player(x,i,sq,col,nl){const t=T[i],d=sq*8,sk="#f1c79b";
+ c.fillStyle="rgba(0,0,0,.35)";c.beginPath();c.ellipse(x,GY-2,42,8,0,0,7);c.fill();
+ c.lineCap="round";c.strokeStyle=t[2];c.lineWidth=13;c.beginPath();c.moveTo(x-12,GY-56);c.lineTo(x-14,GY-10);c.moveTo(x+12,GY-56);c.lineTo(x+14,GY-10);c.stroke();
+ c.fillStyle="#111";c.beginPath();c.ellipse(x-17,GY-5,12,6,0,0,7);c.ellipse(x+17,GY-5,12,6,0,0,7);c.fill();
+ c.fillStyle=t[3];c.fillRect(x-26,GY-72+d,52,24);
+ c.strokeStyle=sk;c.lineWidth=9;c.beginPath();c.moveTo(x-27,GY-114+d);c.lineTo(x-46,GY-92-sq*34+d);c.moveTo(x+27,GY-114+d);c.lineTo(x+46,GY-92-sq*34+d);c.stroke();
+ c.shadowColor=col;c.shadowBlur=22;c.fillStyle=t[2];c.beginPath();c.roundRect(x-27,GY-124+d,54,56,10);c.fill();c.shadowBlur=0;
+ c.save();c.clip();c.fillStyle=t[3];for(let k=0;k<3;k++)c.fillRect(x-18+k*18,GY-124+d,9,56);c.restore();
+ c.lineWidth=4;c.strokeStyle=col;c.stroke();
+ c.textAlign="center";c.textBaseline="middle";c.lineJoin="round";c.strokeStyle="#000";c.fillStyle="#fff";const nn=P[i][1];
+ if(nn!=null){c.font="800 9px system-ui";c.lineWidth=3;c.strokeText(t[1],x,GY-114+d);c.fillText(t[1],x,GY-114+d);c.font="900 28px system-ui";c.lineWidth=5;c.strokeText(nn,x,GY-90+d);c.fillText(nn,x,GY-90+d)}
+ else{c.font="800 13px system-ui";c.lineWidth=3;c.strokeText(t[1],x,GY-96+d);c.fillText(t[1],x,GY-96+d)}c.textBaseline="alphabetic";
+ c.fillStyle=sk;c.beginPath();c.arc(x,GY-142+d,17,0,7);c.fill();c.fillStyle="#2a1b12";c.beginPath();c.arc(x,GY-144+d,17,Math.PI,0);c.fill();
+ c.fillStyle="#222";c.beginPath();c.arc(x-6,GY-140+d,2,0,7);c.arc(x+6,GY-140+d,2,0,7);c.fill();
+ c.lineWidth=2;c.strokeStyle="#222";c.beginPath();c.arc(x,GY-137+d,6,.2*Math.PI,.8*Math.PI);c.stroke();
+ c.save();c.shadowColor=col;c.shadowBlur=12;c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.ellipse(x,GY-172+d,16,5,0,0,7);c.stroke();c.restore();
+ if(!nl)plabel(x,i,col)}
+function plabel(x,i,col){const t=T[i];c.textAlign="center";c.fillStyle=col;c.font="800 16px system-ui";c.fillText((["🥇 ","🥈 "][order().indexOf(i)]||"")+t[0],x,GY+26);c.fillStyle="#fff";c.font="700 13px system-ui";c.fillText(P[i][0]+(P[i][1]!=null?"  #"+P[i][1]:""),x,GY+44);
+ c.fillStyle="#fff";c.font="800 18px system-ui";c.fillText(pts[i].toLocaleString("tr-TR"),x,GY+66)}
+function ball(x,y,rot){c.save();c.translate(x,y);c.rotate(rot);if(boost>0){c.shadowColor="#ff7a00";c.shadowBlur=26}else{c.shadowColor="#fff";c.shadowBlur=10}
+ c.fillStyle="#fff";c.beginPath();c.arc(0,0,16,0,7);c.fill();c.shadowBlur=0;c.strokeStyle="#222";c.lineWidth=2;c.stroke();c.fillStyle="#222";c.beginPath();
+ for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;c.lineTo(Math.cos(a)*7,Math.sin(a)*7)}c.fill();
+ for(let k=0;k<5;k++){const a=k*Math.PI*2/5-Math.PI/2;c.beginPath();c.moveTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a)*15,Math.sin(a)*15);c.stroke()}c.restore()}
+function beam(x0){const tx=x0<270?x0+150:x0-150,g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,"rgba(255,255,210,.22)");g.addColorStop(1,"rgba(255,255,210,0)");
+ c.fillStyle=g;c.beginPath();c.moveTo(x0-10,0);c.lineTo(x0+10,0);c.lineTo(tx+70,300);c.lineTo(tx-70,300);c.fill()}
+let goalQ=[],cur=null,streak=0,moveCtr=0;
+const MV=["🚲 RÖVEŞATA!","🌀 DÖNEREK ŞUT!","🤸 SALTO ŞUTU!"],GOALX=470;
+function startGoal(){cur=goalQ.shift();cur.t=0;cur.move=(moveCtr++)%3;cur.h=0;cur.sp=0;streak++}
+function drawGoal(dt){const e=cur,i=e.i,t0=T[i],col=t0[2]==="#111"?t0[3]:t0[2];e.t+=dt;const t=e.t,T0=.9,T1=1.5,T2=2.2,END=4.4;
+ const net=t>T2?Math.max(0,1-(t-T2)*1.2)*Math.sin((t-T2)*30)*5:0;
+ c.save();c.translate(net,0);c.fillStyle="#ffffff12";c.fillRect(410,262,118,118);c.strokeStyle="#ffffff30";c.lineWidth=1;
+ for(let k=0;k<=118;k+=12){c.beginPath();c.moveTo(410+k,262);c.lineTo(410+k,380);c.moveTo(410,262+k);c.lineTo(528,262+k);c.stroke()}c.restore();
+ c.strokeStyle="#fff";c.lineWidth=6;c.beginPath();c.moveTo(410,380);c.lineTo(410,262);c.lineTo(528,262);c.lineTo(528,380);c.stroke();
+ const dv=t>T1?Math.min(1,(t-T1)/.5):0;
+ c.save();c.translate(470-dv*34,380-dv*26);c.rotate(-dv*1.1);c.fillStyle="#22c55e";c.fillRect(-11,-52,22,36);c.fillStyle="#f1c79b";c.beginPath();c.arc(0,-62,10,0,7);c.fill();
+ c.fillStyle="#fde047";c.beginPath();c.arc(-17,-50,6,0,7);c.arc(17,-50,6,0,7);c.fill();c.fillStyle="#111";c.fillRect(-10,-16,8,16);c.fillRect(2,-16,8,16);c.restore();
+ const sx=t<T0?70+80*(t/T0):150,sq=t>T2?1:0;let jump=0,ang=0,sxs=1;
+ if(t>=T0&&t<T0+.9){const p=(t-T0)/.9;jump=[90,60,110][e.move]*Math.sin(Math.PI*p);if(e.move===0)ang=-p*Math.PI*2;else if(e.move===2)ang=p*Math.PI*2;else sxs=Math.cos(p*Math.PI*4)}
+ c.save();c.translate(sx,GY-90-jump);c.rotate(ang);c.scale(sxs,1);c.translate(-sx,-(GY-90));player(sx,i,sq,"#ffc83d",true);c.restore();plabel(sx,i,"#ffc83d");
+ let bx,by;
+ if(t<T1){bx=sx+44;by=GY-12-(t>=T0?20*Math.sin(Math.min(1,(t-T0)/.6)*Math.PI):0)}
+ else if(t<T2){const u=(t-T1)/(T2-T1),h=[40,150,20][e.move],sx0=sx+44,sy0=GY-12;bx=sx0+(GOALX-sx0)*u;by=sy0+(318-sy0)*u-4*h*u*(1-u);
+  if(!e.h){e.h=1;spark(bx,by,"#fff",16)}}
+ else{bx=GOALX;by=318+Math.min(.4,t-T2)*50;
+  if(!e.sp){e.sp=1;shake=.5;if(e.coins>=100)boost=6;const g=[e.emoji||"🎁"];
+   for(let k=0;k<70;k++)parts.push({cf:1,x:GOALX,y:300,vx:(Math.random()-.5)*480,vy:-350*Math.random(),l:2.4,c:"hsl("+Math.floor(Math.random()*360)+",90%,60%)",r:Math.random()*3+3});
+   for(let k=0;k<10;k++)parts.push({e:g[0],x:sx+(Math.random()-.5)*80,y:GY-100,vx:(Math.random()-.5)*220,vy:-120-Math.random()*200,l:2.2,s:34})}}
+ trail.push([bx,by]);if(trail.length>14)trail.shift();
+ trail.forEach((p,k)=>{c.globalAlpha=k/trail.length*.4;c.fillStyle=e.coins>=100?"#ff8a1f":"#fff";c.beginPath();c.arc(p[0],p[1],14*k/trail.length,0,7);c.fill()});c.globalAlpha=1;
+ const ob=boost;if(e.coins>=100)boost=1;rot+=dt*10;ball(bx,by,rot);boost=ob;
+ c.textAlign="center";c.lineJoin="round";c.strokeStyle="#000";c.fillStyle="#fff";
+ if(t>=T0&&t<T2){c.font="800 18px system-ui";c.lineWidth=4;c.strokeText(MV[e.move],270,200);c.fillText(MV[e.move],270,200)}
+ if(t>=T2){const k=1+.3*Math.max(0,1-(t-T2)*4);c.save();c.translate(270,218);c.scale(k,k);c.font="900 46px system-ui";c.lineWidth=7;c.fillStyle="#ffc83d";c.strokeText("GOOOL!",0,0);c.fillText("GOOOL!",0,0);c.restore();
+  c.font="800 15px system-ui";c.lineWidth=4;c.fillStyle="#fff";const tx=t0[0]+" • "+e.u+" +"+e.coins+" puan";c.strokeText(tx,270,246);c.fillText(tx,270,246)}
+ if(streak>1){c.fillStyle="#000a";c.fillRect(185,8,170,26);c.fillStyle="#ffc83d";c.font="800 15px system-ui";c.fillText("🔥 GOL SERİSİ x"+streak,270,26)}
+ if(t>END){cur=null;if(!goalQ.length)streak=0}}
+let last=performance.now(),rot=0;
+function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;const tm=n/1000;
+ ft+=dt/1.15;if(ft>=1){ft-=1;const hx=dir?XA:XB;dir^=1;passes++;if(dir)sqB=1;else sqA=1;if(!cur)spark(dir?XB:XA,HY,boost>0?"#ff9a2a":"#fff",boost>0?18:8);if(boost>0)boost--}
+ sqA=Math.max(0,sqA-dt*4);sqB=Math.max(0,sqB-dt*4);swap=Math.max(0,swap-dt*3);shake=Math.max(0,shake-dt);
+ c.save();if(shake>0)c.translate((Math.random()-.5)*shake*16,(Math.random()-.5)*shake*16);
+ let g=c.createLinearGradient(0,0,0,170);g.addColorStop(0,"#050a1a");g.addColorStop(1,"#14224a");c.fillStyle=g;c.fillRect(0,0,540,492);
+ crowd.forEach(p=>{c.globalAlpha=.55+.3*Math.sin(tm*3+p.p);c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y+Math.sin(tm*4+p.p)*2,5,0,7);c.fill()});c.globalAlpha=1;
+ for(let k=0;k<9;k++){c.fillStyle=k%2?"#0f6b32":"#0c5a2a";c.fillRect(0,150+k*38,540,38)}
+ c.strokeStyle="#ffffff40";c.lineWidth=3;c.strokeRect(12,160,516,320);c.beginPath();c.moveTo(270,160);c.lineTo(270,480);c.stroke();c.beginPath();c.arc(270,320,52,0,7);c.stroke();
+ beam(40);beam(500);
+ c.textAlign="center";
+ if(msgT>0){msgT-=dt;c.globalAlpha=Math.min(1,msgT);c.fillStyle="#fff";c.font="800 15px system-ui";c.shadowColor="#000";c.shadowBlur=6;c.fillText(msg,270,182);c.shadowBlur=0;c.globalAlpha=1}
+ if(!cur&&goalQ.length)startGoal();if(cur)drawGoal(dt);else{c.globalAlpha=1-swap*.7;player(XA,A,sqA,"#ffc83d");player(XB,B,sqB,"#7fd0ff");c.globalAlpha=1;
+ const x0=dir?XB:XA,x1=dir?XA:XB,bx=x0+(x1-x0)*ft,by=HY-4*130*ft*(1-ft);rot+=dt*8*(dir?-1:1);
+ trail.push([bx,by]);if(trail.length>14)trail.shift();
+ trail.forEach((p,k)=>{c.globalAlpha=k/trail.length*.4;c.fillStyle=boost>0?"#ff8a1f":"#fff";c.beginPath();c.arc(p[0],p[1],14*k/trail.length,0,7);c.fill()});c.globalAlpha=1;
+ ball(bx,by,rot);}
+ parts=parts.filter(p=>(p.l-=dt)>0);
+ parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.cf?520:60)*dt;c.globalAlpha=Math.min(1,p.l);
+  if(p.cf){c.fillStyle=p.c;c.fillRect(p.x,p.y,p.r*2,p.r)}else{c.font=p.s+"px serif";c.fillText(p.e,p.x,p.y)}});c.globalAlpha=1;
+ if(banner){banner.l-=dt;if(banner.l<=0)banner=null;else{c.globalAlpha=Math.min(1,banner.l);c.fillStyle="#000a";c.fillRect(30,205,480,72);c.strokeStyle=banner.c;c.lineWidth=4;c.strokeRect(30,205,480,72);
+  c.fillStyle="#fff";c.font="800 17px system-ui";c.fillText(banner.e+" "+banner.t,270,235);c.fillStyle="#ffc83d";c.font="900 28px system-ui";c.fillText(banner.s+" PUAN",270,268);c.globalAlpha=1}}
+ c.fillStyle="#ffffffcc";c.font="700 12px system-ui";c.fillText("Yorumuna takım adını yaz • 100 beğeni +1 • Paylaş +5",270,472);c.fillText("Önce yorumda takımını yaz, sonra hediye at",270,487);
+ c.restore();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+/* Ölçek ve kontrol */
+const st=$("stage");
+function fit(){const s=Math.min(innerWidth/540,innerHeight/960);st.style.transform="translate(-50%,-50%) scale("+s+")"}
+addEventListener("resize",fit);fit();
+const sel=$("sel");T.forEach((t,i)=>{const o=document.createElement("option");o.value=i+1;o.textContent=(i+1)+" - "+t[0];sel.appendChild(o)});
+$("gear").onclick=()=>$("box").classList.toggle("open");
+$("g1").onclick=()=>giftTeam(sel.value,1,"Panel");
+$("tc").onclick=()=>onComment($("tu").value,$("tt").value);
+$("tg").onclick=()=>onGift($("tu").value,+$("tn").value,+$("tk").value,"🌹");
+$("g50").onclick=()=>giftTeam(sel.value,50,"Panel");
+$("g100").onclick=()=>giftTeam(sel.value,100,"Panel");
+$("rst").onclick=()=>{pts.fill(0);likeAcc.fill(0);render()};
+let dm=null;$("demo").onclick=()=>{if(dm){clearInterval(dm);dm=null;$("demo").textContent="DEMO: kapalı"}else{
+ dm=setInterval(()=>{const R=n=>Math.floor(Math.random()*n),u="izleyici"+R(40),r=Math.random();
+  if(r<.12){const w=Math.random()<.5?R(3):R(T.length);onComment(u,T[w][0])}else if(r<.8)onLike(u,20+R(60));else if(r<.9)onShare(u);else if(r<.975)onGift(u,1);else if(r<.99)onGift(u,50);else onGift(u,100)},200);
+ $("demo").textContent="DEMO: açık"}};
+addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;if(e.key.length!==1)return;const k=e.key.toLowerCase().charCodeAt(0)-97;
+ if(k>=0&&k<18)giftTeam(k+1,e.key===e.key.toUpperCase()?100:1,"Klavye")});
+render();
+</script>
 </body>
 </html>
