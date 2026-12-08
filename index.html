@@ -15,9 +15,9 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #06090f;
+      background: #090d16;
       color: #f8fafc;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       overflow: hidden;
     }
 
@@ -27,27 +27,27 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 4px;
+      padding: 6px;
       position: relative;
     }
 
     .stage {
       width: 100%;
-      max-width: 430px;
+      max-width: 460px;
       height: 100%;
       max-height: 920px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
-      background: #0b111e;
+      gap: 6px;
+      background: linear-gradient(180deg, #111827 0%, #0b101b 100%);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      padding: 6px;
+      border-radius: 14px;
+      padding: 8px;
       position: relative;
     }
 
-    .top-bar {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -55,31 +55,58 @@
       flex-shrink: 0;
     }
 
-    .ws-pill {
+    .title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #facc15;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ws-badge {
       font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(239, 68, 68, 0.18);
+      background: rgba(239, 68, 68, 0.2);
       color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-weight: 600;
     }
 
-    .ws-pill.connected {
-      background: rgba(34, 197, 94, 0.18);
+    .ws-badge.connected {
+      background: rgba(34, 197, 94, 0.2);
       color: #86efac;
-      border-color: rgba(34, 197, 94, 0.35);
+      border-color: rgba(34, 197, 94, 0.4);
     }
 
-    .toggle-btn {
+    .toggle-test-btn {
       font-size: 10px;
-      font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.08);
       color: #e2e8f0;
       cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toggle-test-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .rules-bar {
+      font-size: 10px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 4px 8px;
+      text-align: center;
+      flex-shrink: 0;
     }
 
     .leaderboard {
@@ -88,7 +115,7 @@
       display: grid;
       grid-template-rows: repeat(18, minmax(0, 1fr));
       gap: 2px;
-      background: #0d1526;
+      background: rgba(2, 6, 23, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       padding: 4px 6px;
@@ -96,7 +123,7 @@
 
     .team-row {
       display: grid;
-      grid-template-columns: 24px 16px 1fr auto;
+      grid-template-columns: 22px 14px 1fr auto;
       align-items: center;
       gap: 6px;
       padding: 0 6px;
@@ -125,8 +152,8 @@
     }
 
     .color-dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.45);
     }
@@ -144,60 +171,64 @@
     }
 
     .arena {
-      height: 184px;
-      min-height: 184px;
+      height: 158px;
+      min-height: 158px;
       flex-shrink: 0;
       position: relative;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1px solid rgba(74, 222, 128, 0.35);
-      background: linear-gradient(180deg, #070b14 0%, #070b14 54%, #15803d 54%, #166534 100%);
+      background: repeating-linear-gradient(
+        90deg,
+        #14532d 0px,
+        #14532d 36px,
+        #166534 36px,
+        #166534 72px
+      );
     }
 
     .pitch-line {
       position: absolute;
       left: 50%;
-      top: 56%;
-      bottom: 6px;
+      top: 10%;
+      bottom: 10%;
       width: 2px;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.25);
       transform: translateX(-50%);
-      z-index: 1;
     }
 
     .pitch-circle {
       position: absolute;
       left: 50%;
-      top: 75%;
-      width: 44px;
-      height: 44px;
+      top: 50%;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.25);
       transform: translate(-50%, -50%);
-      z-index: 1;
     }
 
     .matchup-banner {
       position: relative;
-      z-index: 3;
+      z-index: 2;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 4px 10px;
+      padding: 5px 10px;
       font-size: 11px;
       font-weight: 800;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.45);
     }
 
     .players-area {
       position: relative;
-      z-index: 3;
+      z-index: 2;
       width: 100%;
-      height: calc(100% - 24px);
+      height: calc(100% - 26px);
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 0 28px 16px 28px;
+      padding: 0 24px 12px 24px;
     }
 
     .player {
@@ -209,37 +240,31 @@
     }
 
     .player.kick {
-      transform: translateY(-5px) scale(1.05);
+      transform: translateY(-6px) scale(1.06);
     }
 
-    .halo {
-      width: 16px;
-      height: 5px;
-      border-radius: 50%;
-      border: 1.5px solid #facc15;
-      box-shadow: 0 0 6px rgba(250, 204, 21, 0.7);
-    }
-
-    .head {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #fed7aa;
-      border: 1px solid rgba(0, 0, 0, 0.35);
+    .player-label {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      white-space: nowrap;
     }
 
     .kit {
-      width: 32px;
-      height: 26px;
+      width: 30px;
+      height: 28px;
       border-radius: 8px 8px 4px 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 11px;
+      font-size: 12px;
       color: #fff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-      border: 2px solid rgba(255, 255, 255, 0.75);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+      border: 2px solid rgba(255, 255, 255, 0.7);
     }
 
     .legs {
@@ -249,9 +274,9 @@
 
     .leg {
       width: 6px;
-      height: 14px;
+      height: 12px;
       border-radius: 3px;
-      background: #fed7aa;
+      background: #fde68a;
       border: 1px solid rgba(0, 0, 0, 0.4);
     }
 
@@ -264,24 +289,23 @@
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 75%);
       border: 1.5px solid #0f172a;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
       transform: translateX(-50%);
       transition: left 0.35s ease, bottom 0.2s ease, transform 0.35s ease;
-      z-index: 4;
+      z-index: 3;
     }
 
     .test-drawer {
       display: none;
       position: fixed;
-      top: 38px;
-      right: 10px;
-      width: 250px;
+      top: 42px;
+      right: 12px;
+      width: 260px;
       background: #0f172a;
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px;
       z-index: 50;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
     }
 
     .test-drawer.open {
@@ -294,11 +318,21 @@
       color: #facc15;
     }
 
+    .test-section {
+      margin-bottom: 8px;
+    }
+
+    .test-section label {
+      display: block;
+      font-size: 10px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
     .test-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
-      margin-bottom: 6px;
     }
 
     .test-btn {
@@ -312,6 +346,10 @@
       font-weight: 600;
     }
 
+    .test-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
     select.test-select {
       width: 100%;
       padding: 4px 6px;
@@ -320,16 +358,23 @@
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.2);
       font-size: 11px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="stage">
-      <div class="top-bar">
-        <span id="wsStatus" class="ws-pill">TikFinity: Bekleniyor</span>
-        <button id="toggleTestBtn" class="toggle-btn" type="button">Test</button>
+      <div class="header">
+        <div class="title">SÜPER LİG TOP ÇEVİRME</div>
+        <div class="status-row">
+          <span id="wsStatus" class="ws-badge">TikFinity: Bekleniyor</span>
+          <button id="toggleTestBtn" class="toggle-test-btn" type="button">Test Paneli</button>
+        </div>
+      </div>
+
+      <div class="rules-bar">
+        100 Beğeni = +1 Puan · 1 Paylaşım = +5 Puan · 1 Jeton = +1 Puan · İlk 2 Takım Sahada
       </div>
 
       <div id="leaderboard" class="leaderboard"></div>
@@ -344,18 +389,16 @@
         </div>
         <div class="players-area">
           <div id="leftPlayer" class="player">
-            <div class="halo"></div>
-            <div class="head"></div>
-            <div id="leftKit" class="kit" style="background:#dc2626;">9</div>
+            <div id="leftLabel" class="player-label">-</div>
+            <div id="leftKit" class="kit" style="background:#dc2626;">1</div>
             <div class="legs">
               <div class="leg"></div>
               <div class="leg"></div>
             </div>
           </div>
           <div id="rightPlayer" class="player">
-            <div class="halo"></div>
-            <div class="head"></div>
-            <div id="rightKit" class="kit" style="background:#2563eb;">11</div>
+            <div id="rightLabel" class="player-label">-</div>
+            <div id="rightKit" class="kit" style="background:#2563eb;">2</div>
             <div class="legs">
               <div class="leg"></div>
               <div class="leg"></div>
@@ -369,14 +412,19 @@
 
   <div id="testDrawer" class="test-drawer">
     <h4>Canlı Yayın Test Paneli</h4>
-    <select id="testTeamSelect" class="test-select"></select>
-    <div class="test-grid">
-      <button id="btnLikes100" class="test-btn" type="button">100 Beğeni (+1)</button>
-      <button id="btnShare" class="test-btn" type="button">Paylaş (+5)</button>
-      <button id="btnCoin1" class="test-btn" type="button">1 Jeton (+1)</button>
-      <button id="btnCoin100" class="test-btn" type="button">100 Jeton (+100)</button>
+    <div class="test-section">
+      <label>Takım Seç & Puan Gönder</label>
+      <select id="testTeamSelect" class="test-select"></select>
+      <div class="test-grid">
+        <button id="btnLikes100" class="test-btn" type="button">100 Beğeni (+1)</button>
+        <button id="btnShare" class="test-btn" type="button">Paylaş (+5)</button>
+        <button id="btnCoin1" class="test-btn" type="button">1 Jeton (+1)</button>
+        <button id="btnCoin100" class="test-btn" type="button">100 Jeton (+100)</button>
+      </div>
     </div>
-    <button id="btnReset" class="test-btn" style="width:100%;" type="button">Puanları Sıfırla</button>
+    <div class="test-section">
+      <button id="btnReset" class="test-btn" style="width:100%;" type="button">Puanları Sıfırla</button>
+    </div>
   </div>
 
   <script>
@@ -412,6 +460,8 @@
     const leaderboardEl = document.getElementById("leaderboard");
     const leftTeamNameEl = document.getElementById("leftTeamName");
     const rightTeamNameEl = document.getElementById("rightTeamName");
+    const leftLabelEl = document.getElementById("leftLabel");
+    const rightLabelEl = document.getElementById("rightLabel");
     const leftKitEl = document.getElementById("leftKit");
     const rightKitEl = document.getElementById("rightKit");
     const leftPlayerEl = document.getElementById("leftPlayer");
@@ -445,7 +495,7 @@
       if (ballSide === "left") {
         leftPlayerEl.classList.add("kick");
         ballEl.style.left = "74%";
-        ballEl.style.bottom = "38px";
+        ballEl.style.bottom = "34px";
         setTimeout(() => {
           leftPlayerEl.classList.remove("kick");
           ballEl.style.bottom = "18px";
@@ -454,7 +504,7 @@
       } else {
         rightPlayerEl.classList.add("kick");
         ballEl.style.left = "26%";
-        ballEl.style.bottom = "38px";
+        ballEl.style.bottom = "34px";
         setTimeout(() => {
           rightPlayerEl.classList.remove("kick");
           ballEl.style.bottom = "18px";
@@ -464,14 +514,14 @@
     }
 
     function addPoints(teamId, pts) {
-      if (!Object.prototype.hasOwnProperty.call(state.points, teamId) || pts <= 0) return;
+      if (!state.points.hasOwnProperty(teamId) || pts <= 0) return;
       state.points[teamId] += pts;
       kickBall();
       render();
     }
 
     function handleLikes(teamId, count) {
-      if (!Object.prototype.hasOwnProperty.call(state.likeBuffer, teamId) || count <= 0) return;
+      if (!state.likeBuffer.hasOwnProperty(teamId) || count <= 0) return;
       state.likeBuffer[teamId] += count;
       const earned = Math.floor(state.likeBuffer[teamId] / 100);
       if (earned > 0) {
@@ -514,6 +564,8 @@
 
       leftTeamNameEl.textContent = `${first.name} (${state.points[first.id]})`;
       rightTeamNameEl.textContent = `${second.name} (${state.points[second.id]})`;
+      leftLabelEl.textContent = first.name;
+      rightLabelEl.textContent = second.name;
       leftKitEl.style.background = first.color;
       rightKitEl.style.background = second.color;
     }
